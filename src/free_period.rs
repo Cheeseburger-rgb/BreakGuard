@@ -41,6 +41,8 @@ pub struct DailyFreePeriod {
 }
 
 impl DailyFreePeriod {
+    // Persistence is only used by the normal application build. Tests use an in-memory store.
+    #[cfg(not(test))]
     pub fn load() -> Self {
         let path = data_path();
         let temporary = temp_path(&path);
@@ -62,10 +64,6 @@ impl DailyFreePeriod {
     #[cfg(test)]
     pub fn in_memory() -> Self {
         Self { record: None, path: None }
-    }
-
-    pub fn record(&self) -> Option<&FreePeriodRecord> {
-        self.record.as_ref()
     }
 
     pub fn status(&self) -> FreePeriodStatus {
@@ -290,6 +288,7 @@ impl DailyFreePeriod {
     }
 }
 
+#[cfg(not(test))]
 fn data_path() -> PathBuf {
     #[cfg(windows)]
     if let Some(root) = std::env::var_os("APPDATA") {
@@ -321,13 +320,6 @@ fn datetime_for(date: &str, start_minute: u32) -> Option<DateTime<Local>> {
 fn end_datetime(record: &FreePeriodRecord) -> Option<DateTime<Local>> {
     let start = datetime_for(&record.date, record.start_minute)?;
     Some(start + ChronoDuration::minutes(record.duration_minutes as i64))
-}
-
-fn next_midnight_local(date: NaiveDate) -> DateTime<Local> {
-    let next = date.succ_opt().unwrap_or(date).and_time(NaiveTime::MIN);
-    Local.from_local_datetime(&next).single()
-        .or_else(|| Local.from_local_datetime(&next).earliest())
-        .unwrap_or_else(Local::now)
 }
 
 fn parse_record(text: &str) -> Option<FreePeriodRecord> {
@@ -461,7 +453,7 @@ mod tests {
 
     #[test]
     fn no_new_booking_is_available_at_or_after_latest_one_hour_start() {
-        let mut free = DailyFreePeriod::in_memory();
+        let free = DailyFreePeriod::in_memory();
         assert!(free.can_edit_at(local("2026-11-27", 22, 59)));
         assert!(!free.can_edit_at(local("2026-11-27", 23, 0)));
         assert!(!free.can_edit_at(local("2026-11-27", 23, 1)));
