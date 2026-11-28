@@ -1,0 +1,104 @@
+import { ActionButton, StatCard } from "../components.slint";
+
+// A compact "Simple" dashboard: show the next break first and keep
+// configuration in the separate Settings workspace.
+export component HomePage inherits Rectangle {
+    in property <string> countdown: "25:00";
+    in property <string> status: "Your next break is scheduled";
+    in property <string> status-detail: "A little time away helps you reset.";
+    in property <string> mode-label: "Always Active";
+    in property <string> interval-label: "Every 25 minutes";
+    in property <string> break-label: "5 minute break";
+    in property <string> warning-label: "Save-work warning: 1 minute before each break";
+    in property <string> focus-today: "0m";
+    in property <string> breaks-today: "0";
+    in property <string> progress-label: "Time until your next break";
+    in property <float> progress: 1.0;
+    in property <bool> manual-session-active: false;
+    in property <bool> manual-mode: false;
+    in property <bool> config-pending: false;
+    in property <bool> free-period-active: false;
+    in property <color> accent: #78E77E;
+    callback start-break();
+    callback start-session();
+    callback stop-session();
+
+    background: transparent;
+
+    Rectangle {
+        x: 0px; y: 0px; width: parent.width; height: 420px;
+        border-radius: 20px; background: #171F1A;
+        border-width: 1px; border-color: #2B3730;
+
+        // Left: the primary countdown, kept visually dominant.
+        Text { x: 28px; y: 24px; text: "NEXT BLOCKAGE"; color: #849389; font-size: 11px; font-weight: 700; letter-spacing: 1.2px; }
+        Text { x: 28px; y: 49px; width: parent.width * 0.54 - 48px; height: 30px; text: root.status; color: #EAF1EB; font-size: 20px; font-weight: 650; }
+        Text { x: 28px; y: 82px; width: parent.width * 0.54 - 48px; height: 34px; text: root.status-detail; color: #8D9B91; font-size: 12px; wrap: word-wrap; }
+
+        Rectangle {
+            x: (parent.width * 0.56 - 236px) / 2; y: 126px; width: 236px; height: 236px;
+            border-radius: 118px;
+            background: #141B17;
+
+            // One circular track with a progress arc drawn on the exact same
+            // centerline. This replaces the previous pair of nested borders,
+            // which looked like two separate concentric rings.
+            Path {
+                x: 0px; y: 0px; width: 236px; height: 236px;
+                viewbox-width: 236; viewbox-height: 236;
+                commands: "M 118 13 A 105 105 0 0 1 118 223 A 105 105 0 0 1 118 13 Z";
+                fill: transparent;
+                stroke: #34443A;
+                stroke-width: 8px;
+            }
+            if root.progress >= 0.999: Path {
+                x: 0px; y: 0px; width: 236px; height: 236px;
+                viewbox-width: 236; viewbox-height: 236;
+                commands: "M 118 13 A 105 105 0 0 1 118 223 A 105 105 0 0 1 118 13 Z";
+                fill: transparent;
+                stroke: root.accent;
+                stroke-width: 8px;
+                stroke-line-cap: round;
+            }
+            if root.progress > 0.0 && root.progress < 0.999: Path {
+                x: 0px; y: 0px; width: 236px; height: 236px;
+                viewbox-width: 236; viewbox-height: 236;
+                fill: transparent;
+                stroke: root.accent;
+                stroke-width: 8px;
+                stroke-line-cap: round;
+                MoveTo { x: 118; y: 13; }
+                ArcTo {
+                    radius-x: 105;
+                    radius-y: 105;
+                    x: 118 + 105 * sin(root.progress * 360deg);
+                    y: 118 - 105 * cos(root.progress * 360deg);
+                    large-arc: root.progress > 0.5;
+                    sweep: true;
+                }
+            }
+            Text { x: 20px; y: 73px; width: 180px; text: root.countdown; color: #F1F7F2; font-size: 39px; font-family: "Consolas"; font-weight: 700; horizontal-alignment: center; }
+            Text { x: 30px; y: 124px; width: 160px; text: root.progress-label; color: #91A096; font-size: 10px; horizontal-alignment: center; }
+        }
+        // Divider and concise routine summary, similar to a compact utility panel.
+        Rectangle { x: parent.width * 0.57; y: 25px; width: 1px; height: 370px; background: #2B3730; }
+        Text { x: parent.width * 0.61; y: 27px; text: "CURRENT ROUTINE"; color: #849389; font-size: 11px; font-weight: 700; letter-spacing: 1.1px; }
+        Text { x: parent.width * 0.61; y: 61px; text: "ENFORCEMENT"; color: #718076; font-size: 10px; font-weight: 700; }
+        Text { x: parent.width * 0.61; y: 82px; width: parent.width * 0.34; height: 27px; text: root.mode-label; color: #EAF1EB; font-size: 17px; font-weight: 650; }
+        Rectangle { x: parent.width * 0.61; y: 122px; width: parent.width * 0.34; height: 1px; background: #2B3730; }
+        Text { x: parent.width * 0.61; y: 143px; text: "BREAK INTERVAL"; color: #718076; font-size: 10px; font-weight: 700; }
+        Text { x: parent.width * 0.61; y: 165px; width: parent.width * 0.34; height: 28px; text: root.interval-label; color: #EAF1EB; font-size: 17px; font-weight: 650; }
+        Text { x: parent.width * 0.61; y: 207px; text: "BREAK LENGTH"; color: #718076; font-size: 10px; font-weight: 700; }
+        Text { x: parent.width * 0.61; y: 229px; width: parent.width * 0.34; height: 26px; text: root.break-label; color: #EAF1EB; font-size: 16px; font-weight: 650; }
+        if root.config-pending: Text { x: parent.width * 0.61; y: 264px; width: parent.width * 0.34; height: 32px; text: "Settings saved · applies after this break"; color: root.accent; font-size: 10px; wrap: word-wrap; }
+        if !root.config-pending: Text { x: parent.width * 0.61; y: 264px; width: parent.width * 0.34; height: 32px; text: root.warning-label; color: #829087; font-size: 10px; wrap: word-wrap; }
+
+        ActionButton { x: parent.width * 0.61; y: 311px; width: 158px; label: root.free-period-active ? "Free period active" : "Start break now"; primary: true; active: !root.free-period-active; accent: root.accent; clicked => { root.start-break(); } }
+        if root.manual-mode: ActionButton { x: parent.width * 0.61; y: 365px; width: 280px; label: root.manual-session-active ? "End manual session" : "Start manual session"; primary: root.manual-session-active; accent: root.accent; clicked => { if (root.manual-session-active) { root.stop-session(); } else { root.start-session(); } } }
+        if !root.manual-mode: Text { x: parent.width * 0.61; y: 376px; width: 280px; height: 24px; text: "Breaks follow your selected schedule."; color: #829087; font-size: 11px; vertical-alignment: center; }
+    }
+
+    Text { x: 0px; y: 444px; text: "TODAY"; color: #819087; font-size: 11px; font-weight: 700; letter-spacing: 1.1px; }
+    StatCard { x: 0px; y: 472px; width: (parent.width - 14px) / 2; height: 118px; label: "Scheduled time"; value: root.focus-today; detail: "Time while the schedule was active"; glyph: "◷"; accent: root.accent; }
+    StatCard { x: (parent.width - 14px) / 2 + 14px; y: 472px; width: (parent.width - 14px) / 2; height: 118px; label: "Breaks completed"; value: root.breaks-today; detail: "Completed breaks today"; glyph: "✓"; accent: root.accent; }
+}

@@ -1,0 +1,248 @@
+import { ActionButton, NavItem, ChoiceChip } from "components.slint";
+import { HomePage } from "pages/home.slint";
+import { SchedulePage } from "pages/schedule.slint";
+import { StatisticsPage } from "pages/statistics.slint";
+import { AppearancePage } from "pages/appearance.slint";
+import { FreePeriodPage } from "pages/free-period.slint";
+import { BreakPage } from "pages/break.slint";
+
+export component MainWindow inherits Window {
+    title: "BreakGuard";
+    preferred-width: 1220px;
+    preferred-height: 820px;
+    min-width: 1120px;
+    min-height: 800px;
+    background: #101612;
+    icon: @image-url("../assets/breakguard-icon-preview.png");
+
+    in-out property <string> current-page: "home";
+    in-out property <string> settings-section: "schedule";
+    in-out property <string> page-title: "Good evening";
+    in-out property <string> countdown: "25:00";
+    in-out property <string> status-text: "Your next break is scheduled";
+    in-out property <string> status-detail: "A little time away helps you reset.";
+    in-out property <string> mode-label: "Always Active";
+    in-out property <string> active-mode-label: "Always Active";
+    in-out property <string> interval-label: "Every 25 minutes";
+    in-out property <string> break-label: "5 minute break";
+    in-out property <string> progress-label: "Time until your next break";
+    in-out property <float> countdown-progress: 1.0;
+    in-out property <int> interval-minutes: 25;
+    in-out property <int> break-minutes: 5;
+    in-out property <int> warning-minutes: 1;
+    in-out property <string> warning-label: "Save-work warning: 1 minute before each break";
+    in-out property <int> active-interval-minutes: 25;
+    in-out property <int> active-break-minutes: 5;
+    in-out property <string> enforcement-mode: "always";
+    in-out property <string> start-time: "08:00";
+    in-out property <string> end-time: "22:00";
+    in-out property <bool> manual-session-active: false;
+    in-out property <bool> config-pending: false;
+    in-out property <string> focus-today: "0m";
+    in-out property <string> breaks-today: "0";
+    in-out property <string> accent-name: "green";
+    in-out property <color> accent-color: #78E77E;
+    in-out property <bool> quiet-mode: false;
+    in-out property <bool> test-mode: false;
+    in-out property <string> free-period-start-time: "19:00";
+    in-out property <int> free-period-duration: 60;
+    in-out property <string> free-period-status: "Available today";
+    in-out property <string> free-period-detail: "Schedule one uninterrupted free period today.";
+    in-out property <string> free-period-end-time: "";
+    in-out property <string> free-period-notice: "";
+    in-out property <bool> free-period-can-edit: true;
+    in-out property <bool> free-period-has-booking: false;
+    in-out property <bool> free-period-active: false;
+    in-out property <bool> free-period-used: false;
+
+    callback navigate(string);
+    callback select-settings-section(string);
+    callback start-break();
+    callback select-interval(int);
+    callback select-break-length(int);
+    callback select-warning-minutes(int);
+    callback select-mode(string);
+    callback change-start-time(string);
+    callback change-end-time(string);
+    callback start-session();
+    callback stop-session();
+    callback select-accent(string);
+    callback toggle-quiet();
+    callback change-free-period-start-time(string);
+    callback select-free-period-duration(int);
+    callback save-free-period();
+
+    Rectangle {
+        width: parent.width;
+        height: parent.height;
+        background: #101612;
+
+        Rectangle {
+            x: 0px; y: 0px; width: 248px; height: parent.height;
+            background: #141B16;
+            border-width: 0px;
+            Rectangle { x: 0px; y: 0px; width: parent.width; height: 1px; background: #263129; }
+            Image { x: 25px; y: 25px; width: 42px; height: 42px; source: @image-url("../assets/breakguard-icon-preview.png"); image-fit: contain; }
+            Text { x: 78px; y: 25px; width: 145px; height: 24px; text: "BreakGuard"; color: #ECF3ED; font-size: 20px; font-weight: 750; vertical-alignment: center; }
+            Text { x: 79px; y: 51px; width: 140px; height: 18px; text: "A little space to reset"; color: #77857B; font-size: 10px; vertical-alignment: center; }
+            Rectangle { x: 22px; y: 100px; width: 204px; height: 1px; background: #29352D; }
+            Text { x: 25px; y: 119px; text: "WORKSPACE"; color: #718076; font-size: 10px; font-weight: 700; letter-spacing: 1.2px; }
+            NavItem { x: 13px; y: 146px; width: 222px; label: "Home"; glyph: "⌂"; selected: root.current-page == "home"; accent: root.accent-color; activated => { root.navigate("home"); } }
+            NavItem { x: 13px; y: 199px; width: 222px; label: "Settings"; glyph: "⚙"; selected: root.current-page == "settings"; accent: root.accent-color; activated => { root.navigate("settings"); } }
+            NavItem { x: 13px; y: 252px; width: 222px; label: "Activity"; glyph: "▥"; selected: root.current-page == "statistics"; accent: root.accent-color; activated => { root.navigate("statistics"); } }
+            Rectangle { x: 22px; y: 321px; width: 204px; height: 1px; background: #29352D; }
+            Rectangle { x: 20px; y: parent.height - 102px; width: 208px; height: 1px; background: #29352D; }
+            Rectangle { x: 22px; y: parent.height - 82px; width: 8px; height: 8px; border-radius: 4px; background: root.accent-color; }
+            Text { x: 40px; y: parent.height - 89px; width: 180px; height: 22px; text: root.status-text; color: #9BA89F; font-size: 10px; vertical-alignment: center; }
+            Text { x: 25px; y: parent.height - 48px; text: "BREAKGUARD 2.2.3"; color: #59665D; font-size: 9px; letter-spacing: 1px; }
+        }
+
+        Rectangle {
+            x: 248px; y: 0px; width: parent.width - 248px; height: parent.height;
+            background: #101612;
+            Text { x: 32px; y: 23px; width: 470px; height: 32px; text: root.page-title; color: #EDF4EE; font-size: 25px; font-weight: 700; }
+            Text { x: 33px; y: 57px; width: 500px; height: 22px; text: root.current-page == "settings" ? "Keep the details in one place. Your current cycle stays unchanged." : "A calmer way to manage time away from your screen."; color: #819087; font-size: 12px; }
+            if root.current-page == "settings": ChoiceChip { x: parent.width - 420px; y: 24px; width: 104px; label: "Schedule"; selected: root.settings-section == "schedule"; accent: root.accent-color; clicked => { root.select-settings-section("schedule"); } }
+            if root.current-page == "settings": ChoiceChip { x: parent.width - 302px; y: 24px; width: 132px; label: "Daily Free Time"; selected: root.settings-section == "free-time"; accent: root.accent-color; clicked => { root.select-settings-section("free-time"); } }
+            if root.current-page == "settings": ChoiceChip { x: parent.width - 160px; y: 24px; width: 124px; label: "Appearance"; selected: root.settings-section == "appearance"; accent: root.accent-color; clicked => { root.select-settings-section("appearance"); } }
+            Rectangle { x: 30px; y: 88px; width: parent.width - 60px; height: 1px; background: #263129; }
+
+            if root.current-page == "home": HomePage {
+                x: 30px; y: 111px; width: parent.width - 60px; height: 650px;
+                countdown: root.countdown; status: root.status-text; status-detail: root.status-detail;
+                mode-label: root.active-mode-label; interval-label: root.interval-label; break-label: root.break-label;
+                focus-today: root.focus-today; breaks-today: root.breaks-today;
+                warning-label: root.warning-label;
+                progress-label: root.progress-label; progress: root.countdown-progress;
+                manual-session-active: root.manual-session-active; config-pending: root.config-pending;
+                manual-mode: root.enforcement-mode == "manual"; free-period-active: root.free-period-active; accent: root.accent-color;
+                start-break => { root.start-break(); }
+                start-session => { root.start-session(); }
+                stop-session => { root.stop-session(); }
+            }
+            if root.current-page == "settings" && root.settings-section == "schedule": SchedulePage {
+                x: 30px; y: 111px; width: parent.width - 60px; height: 680px;
+                interval-minutes: root.interval-minutes; break-minutes: root.break-minutes; warning-minutes: root.warning-minutes;
+                mode: root.enforcement-mode; start-time: root.start-time; end-time: root.end-time;
+                manual-session-active: root.manual-session-active; pending: root.config-pending;
+                test-mode: root.test-mode; accent: root.accent-color;
+                select-interval(value) => { root.select-interval(value); }
+                select-break-length(value) => { root.select-break-length(value); }
+                select-warning-minutes(value) => { root.select-warning-minutes(value); }
+                select-mode(value) => { root.select-mode(value); }
+                change-start-time(value) => { root.change-start-time(value); }
+                change-end-time(value) => { root.change-end-time(value); }
+                start-session => { root.start-session(); }
+                stop-session => { root.stop-session(); }
+            }
+            if root.current-page == "statistics": StatisticsPage {
+                x: 30px; y: 111px; width: parent.width - 60px; height: 680px;
+                focus-today: root.focus-today; breaks-today: root.breaks-today;
+                current-status: root.status-text; active-mode: root.active-mode-label;
+                active-interval: root.interval-label; accent: root.accent-color;
+            }
+            if root.current-page == "settings" && root.settings-section == "appearance": AppearancePage {
+                x: 30px; y: 111px; width: parent.width - 60px; height: 680px;
+                accent-name: root.accent-name; accent: root.accent-color;
+                quiet-mode: root.quiet-mode;
+                select-accent(value) => { root.select-accent(value); }
+                toggle-quiet => { root.toggle-quiet(); }
+            }
+            if root.current-page == "settings" && root.settings-section == "free-time": FreePeriodPage {
+                x: 30px; y: 111px; width: parent.width - 60px; height: 680px;
+                start-time: root.free-period-start-time;
+                duration-minutes: root.free-period-duration;
+                status-label: root.free-period-status;
+                status-detail: root.free-period-detail;
+                end-time: root.free-period-end-time;
+                notice: root.free-period-notice;
+                can-edit: root.free-period-can-edit;
+                has-booking: root.free-period-has-booking;
+                active: root.free-period-active;
+                used: root.free-period-used;
+                test-mode: root.test-mode;
+                accent: root.accent-color;
+                change-start-time(value) => { root.change-free-period-start-time(value); }
+                select-duration(value) => { root.select-free-period-duration(value); }
+                save-free-period => { root.save-free-period(); }
+            }
+        }
+
+    }
+}
+
+
+// The break is a dedicated fullscreen window. Keeping it separate from the
+// dashboard means Windows never has to toggle the dashboard between normal
+// and fullscreen states, which can otherwise restore it unmaximized or leave
+// its content surface blank after the break ends.
+export component BreakWindow inherits Window {
+    title: "Break time — BreakGuard";
+    full-screen: true;
+    always-on-top: true;
+    background: #101612;
+    icon: @image-url("../assets/breakguard-icon-preview.png");
+
+    in-out property <string> remaining: "05:00";
+    in-out property <color> accent: #78E77E;
+
+    BreakPage {
+        x: 0px; y: 0px; width: parent.width; height: parent.height;
+        remaining: root.remaining;
+        accent: root.accent;
+    }
+}
+
+// A brief, non-modal, always-on-top reminder appears at the configured lead time before a break.
+export component PreBreakWarningWindow inherits Window {
+    title: "BreakGuard — save your work";
+    preferred-width: 460px;
+    preferred-height: 190px;
+    always-on-top: true;
+    background: #101612;
+    icon: @image-url("../assets/breakguard-icon-preview.png");
+    in-out property <color> accent: #78E77E;
+    in-out property <string> heading-text: "Your break starts in 1 minute";
+    in-out property <string> message-text: "Save your work now. BreakGuard will start your scheduled break shortly.";
+    callback dismiss();
+
+    Rectangle {
+        x: 0px; y: 0px; width: parent.width; height: parent.height;
+        background: #171F1A;
+        border-width: 1px;
+        border-color: #304036;
+        border-radius: 16px;
+        Rectangle { x: 0px; y: 0px; width: 5px; height: parent.height; background: root.accent; border-radius: 3px; }
+        Text {
+            x: 24px; y: 20px; width: parent.width - 48px; height: 30px;
+            text: root.heading-text;
+            color: #EDF4EE; font-size: 21px; font-weight: 700;
+        }
+        Text {
+            x: 24px; y: 58px; width: parent.width - 48px; height: 42px;
+            text: root.message-text;
+            color: #A8B8AC; font-size: 13px; wrap: word-wrap;
+        }
+        ActionButton {
+            x: parent.width - 146px; y: 126px; width: 120px; height: 40px;
+            label: "Got it"; primary: true; accent: root.accent;
+            clicked => { root.dismiss(); }
+        }
+    }
+}
+
+export component BreakGuardTray inherits SystemTrayIcon {
+    icon: @image-url("../assets/breakguard-icon-preview.png");
+    tooltip: "BreakGuard — break reminders";
+    title: "BreakGuard";
+    callback show-app();
+    callback start-break();
+    callback quit-app();
+    clicked => { root.show-app(); }
+    Menu {
+        MenuItem { title: "Open BreakGuard"; activated => { root.show-app(); } }
+        MenuItem { title: "Start break now"; activated => { root.start-break(); } }
+        MenuSeparator { }
+        MenuItem { title: "Quit BreakGuard"; activated => { root.quit-app(); } }
+    }
+}

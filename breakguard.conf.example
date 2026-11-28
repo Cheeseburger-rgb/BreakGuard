@@ -1,0 +1,9 @@
+# BreakGuard 2.2.3 preferences. Copy to breakguard.conf beside the executable.
+interval = 25
+break_min = 5
+warning_minutes = 1
+mode = always
+start_minute = 480
+end_minute = 1320
+accent = green
+quiet_mode = false

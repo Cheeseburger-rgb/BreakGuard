@@ -1,0 +1,22 @@
+[package]
+name = "breakguard"
+version = "2.2.5"
+edition = "2021"
+rust-version = "1.95"
+build = "build.rs"
+
+[dependencies]
+slint = "1.19.1"
+chrono = { version = "0.4", default-features = false, features = ["clock"] }
+
+[target.'cfg(windows)'.dependencies]
+winapi = { version = "0.3.9", features = ["winreg", "winnt", "minwindef", "winerror", "libloaderapi", "shellapi", "winuser", "synchapi", "handleapi", "errhandlingapi"] }
+
+[build-dependencies]
+slint-build = "1.19.1"
+
+[profile.release]
+opt-level = "z"
+lto = true
+strip = true
+panic = "abort"

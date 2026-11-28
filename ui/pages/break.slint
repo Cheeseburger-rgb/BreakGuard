@@ -1,0 +1,55 @@
+export component BreakPage inherits Rectangle {
+    in property <string> remaining: "05:00";
+    in property <color> accent: #78E77E;
+
+    background: #101612;
+
+    Rectangle {
+        x: (parent.width - 820px) / 2;
+        y: (parent.height - 520px) / 2;
+        width: 820px; height: 520px;
+        border-radius: 28px;
+        background: #171F1A;
+        border-width: 1px; border-color: #304036;
+
+        Text {
+            x: 0px; y: 46px; width: parent.width; height: 24px;
+            text: "BREAK TIME";
+            color: root.accent; font-size: 14px; font-weight: 750;
+            letter-spacing: 3px; horizontal-alignment: center;
+        }
+        Text {
+            x: 40px; y: 82px; width: parent.width - 80px; height: 34px;
+            text: "Step away from your screen.";
+            color: #ECF3ED; font-size: 24px; font-weight: 650;
+            horizontal-alignment: center;
+        }
+        Rectangle {
+            x: (parent.width - 210px) / 2; y: 150px;
+            width: 210px; height: 210px; border-radius: 105px;
+            border-width: 8px; border-color: root.accent; background: #121914;
+            Text {
+                x: 12px; y: 76px; width: 186px; height: 48px;
+                text: root.remaining; color: #F1F7F2; font-size: 39px;
+                font-family: "Consolas"; font-weight: 700;
+                horizontal-alignment: center; vertical-alignment: center;
+            }
+            Text {
+                x: 12px; y: 130px; width: 186px; height: 20px;
+                text: "TIME TO RESET"; color: #87968C; font-size: 10px;
+                horizontal-alignment: center; vertical-alignment: center;
+            }
+        }
+        Text {
+            x: 70px; y: 390px; width: parent.width - 140px; height: 46px;
+            text: "Your break ends automatically when the timer reaches zero. Rest your eyes, stretch, or take a short walk.";
+            color: #A8B8AC; font-size: 14px; horizontal-alignment: center;
+            vertical-alignment: center; wrap: word-wrap;
+        }
+        Text {
+            x: 70px; y: 454px; width: parent.width - 140px; height: 20px;
+            text: "This break runs for its full configured duration.";
+            color: #718076; font-size: 11px; horizontal-alignment: center;
+        }
+    }
+}

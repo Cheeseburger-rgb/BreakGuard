@@ -1,0 +1,74 @@
+import { ChoiceChip, ModeCard, ActionButton } from "../components.slint";
+import { LineEdit } from "std-widgets.slint";
+
+export component SchedulePage inherits Rectangle {
+    in property <int> interval-minutes: 25;
+    in property <int> break-minutes: 5;
+    in property <int> warning-minutes: 1;
+    in property <string> mode: "always";
+    in property <string> start-time: "08:00";
+    in property <string> end-time: "22:00";
+    in property <bool> manual-session-active: false;
+    in property <bool> pending: false;
+    in property <bool> test-mode: false;
+    in property <color> accent: #78E77E;
+    callback select-interval(int);
+    callback select-break-length(int);
+    callback select-warning-minutes(int);
+    callback select-mode(string);
+    callback change-start-time(string);
+    callback change-end-time(string);
+    callback start-session();
+    callback stop-session();
+
+    background: transparent;
+    Text { x: 0px; y: 0px; text: "Break schedule"; color: #ECF3ED; font-size: 23px; font-weight: 700; }
+    Text { x: 0px; y: 34px; text: "Choose the rhythm that works for your day."; color: #91A096; font-size: 13px; }
+
+    Rectangle { x: 0px; y: 74px; width: parent.width; height: 172px; border-radius: 17px; background: #171F1A; border-width: 1px; border-color: #2B3730;
+        Text { x: 20px; y: 17px; text: "BREAK INTERVAL"; color: #A5B1A8; font-size: 11px; font-weight: 700; letter-spacing: 0.8px; }
+        ChoiceChip { x: 20px; y: 50px; width: 91px; label: "10 min"; selected: root.interval-minutes == 10; active: !root.test-mode; accent: root.accent; clicked => { root.select-interval(10); } }
+        ChoiceChip { x: 120px; y: 50px; width: 91px; label: "15 min"; selected: root.interval-minutes == 15; active: !root.test-mode; accent: root.accent; clicked => { root.select-interval(15); } }
+        ChoiceChip { x: 220px; y: 50px; width: 91px; label: "20 min"; selected: root.interval-minutes == 20; active: !root.test-mode; accent: root.accent; clicked => { root.select-interval(20); } }
+        ChoiceChip { x: 320px; y: 50px; width: 91px; label: "25 min"; selected: root.interval-minutes == 25; active: !root.test-mode; accent: root.accent; clicked => { root.select-interval(25); } }
+        ChoiceChip { x: 420px; y: 50px; width: 91px; label: "30 min"; selected: root.interval-minutes == 30; active: !root.test-mode; accent: root.accent; clicked => { root.select-interval(30); } }
+        ChoiceChip { x: 520px; y: 50px; width: 91px; label: "35 min"; selected: root.interval-minutes == 35; active: !root.test-mode; accent: root.accent; clicked => { root.select-interval(35); } }
+        ChoiceChip { x: 620px; y: 50px; width: 91px; label: "40 min"; selected: root.interval-minutes == 40; active: !root.test-mode; accent: root.accent; clicked => { root.select-interval(40); } }
+        ChoiceChip { x: 720px; y: 50px; width: 91px; label: "45 min"; selected: root.interval-minutes == 45; active: !root.test-mode; accent: root.accent; clicked => { root.select-interval(45); } }
+        Text { x: 20px; y: 111px; text: "A changed interval is queued and starts after the upcoming break ends."; color: #829087; font-size: 11px; }
+    }
+
+    Rectangle { x: 0px; y: 262px; width: parent.width; height: 126px; border-radius: 17px; background: #171F1A; border-width: 1px; border-color: #2B3730;
+        Text { x: 20px; y: 17px; text: "BREAK LENGTH"; color: #A5B1A8; font-size: 11px; font-weight: 700; letter-spacing: 0.8px; }
+        ChoiceChip { x: 20px; y: 50px; width: 100px; label: "5 minutes"; selected: root.break-minutes == 5; active: !root.test-mode; accent: root.accent; clicked => { root.select-break-length(5); } }
+        ChoiceChip { x: 132px; y: 50px; width: 110px; label: "10 minutes"; selected: root.break-minutes == 10; active: !root.test-mode; accent: root.accent; clicked => { root.select-break-length(10); } }
+        ChoiceChip { x: 254px; y: 50px; width: 110px; label: "15 minutes"; selected: root.break-minutes == 15; active: !root.test-mode; accent: root.accent; clicked => { root.select-break-length(15); } }
+        Text { x: 20px; y: 94px; text: "Applies after the current break cycle."; color: #829087; font-size: 10px; }
+
+        Text { x: 392px; y: 17px; text: "SAVE-WORK WARNING"; color: #A5B1A8; font-size: 11px; font-weight: 700; letter-spacing: 0.8px; }
+        ChoiceChip { x: 392px; y: 50px; width: 62px; label: "Off"; selected: root.warning-minutes == 0; active: !root.test-mode; accent: root.accent; clicked => { root.select-warning-minutes(0); } }
+        ChoiceChip { x: 462px; y: 50px; width: 66px; label: "1 min"; selected: root.warning-minutes == 1; active: !root.test-mode; accent: root.accent; clicked => { root.select-warning-minutes(1); } }
+        ChoiceChip { x: 536px; y: 50px; width: 66px; label: "2 min"; selected: root.warning-minutes == 2; active: !root.test-mode; accent: root.accent; clicked => { root.select-warning-minutes(2); } }
+        ChoiceChip { x: 610px; y: 50px; width: 66px; label: "3 min"; selected: root.warning-minutes == 3; active: !root.test-mode; accent: root.accent; clicked => { root.select-warning-minutes(3); } }
+        ChoiceChip { x: 684px; y: 50px; width: 66px; label: "5 min"; selected: root.warning-minutes == 5; active: !root.test-mode; accent: root.accent; clicked => { root.select-warning-minutes(5); } }
+        Text { x: 392px; y: 94px; text: "Notify me this long before a break starts."; color: #829087; font-size: 10px; }
+    }
+
+    Text { x: 0px; y: 405px; text: "WHEN SHOULD BREAKGUARD RUN?"; color: #819087; font-size: 11px; font-weight: 700; letter-spacing: 1px; }
+    ModeCard { x: 0px; y: 432px; width: (parent.width - 28px) / 3; active: !root.test-mode; title: "Always Active"; description: "Keep the break schedule running throughout the day."; selected: root.mode == "always"; accent: root.accent; clicked => { root.select-mode("always"); } }
+    ModeCard { x: (parent.width - 14px) / 3 + 7px; y: 432px; width: (parent.width - 28px) / 3; active: !root.test-mode; title: "Scheduled Hours"; description: "Run reminders only inside your chosen daily time window."; selected: root.mode == "scheduled"; accent: root.accent; clicked => { root.select-mode("scheduled"); } }
+    ModeCard { x: 2 * ((parent.width - 14px) / 3 + 7px); y: 432px; width: (parent.width - 28px) / 3; active: !root.test-mode; title: "Manual Sessions"; description: "Start and stop break reminders whenever you choose."; selected: root.mode == "manual"; accent: root.accent; clicked => { root.select-mode("manual"); } }
+
+    if root.mode == "scheduled": Rectangle { x: 0px; y: 548px; width: parent.width; height: 91px; border-radius: 15px; background: #171F1A; border-width: 1px; border-color: #2B3730;
+        Text { x: 16px; y: 12px; text: "ACTIVE HOURS"; color: #A5B1A8; font-size: 11px; font-weight: 700; }
+        Text { x: 16px; y: 45px; text: "From"; color: #98A69D; font-size: 12px; }
+        LineEdit { x: 58px; y: 36px; width: 110px; height: 38px; text: root.start-time; enabled: !root.test-mode; accepted(value) => { root.change-start-time(value); } }
+        Text { x: 190px; y: 45px; text: "Until"; color: #98A69D; font-size: 12px; }
+        LineEdit { x: 240px; y: 36px; width: 110px; height: 38px; text: root.end-time; enabled: !root.test-mode; accepted(value) => { root.change-end-time(value); } }
+        Text { x: 376px; y: 44px; text: "24-hour time (for example, 08:00 to 22:00)."; color: #77857B; font-size: 11px; }
+    }
+    if root.mode == "manual": ActionButton { x: 0px; y: 552px; width: 200px; active: !root.test-mode; label: root.manual-session-active ? "End manual session" : "Start manual session"; primary: !root.manual-session-active; accent: root.accent; clicked => { if (root.manual-session-active) { root.stop-session(); } else { root.start-session(); } } }
+
+    if root.pending: Text { x: 0px; y: 650px; text: "Your saved changes are queued. The current countdown and upcoming break will finish using their existing settings."; color: root.accent; font-size: 11px; wrap: word-wrap; }
+    if root.test-mode: Text { x: 0px; y: 650px; text: "Settings are temporarily disabled in test mode."; color: #D9B56D; font-size: 11px; }
+}
