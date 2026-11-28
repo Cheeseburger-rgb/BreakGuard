@@ -411,6 +411,7 @@ mod tests {
         assert_eq!(scheduler.phase, Phase::Countdown);
         assert_eq!(scheduler.next_break_at, Some(now + Duration::from_secs(74)));
     }
+
     #[test]
     fn starting_manual_session_restores_preserved_countdown() {
         let mut config = AppConfig::default();
@@ -423,15 +424,25 @@ mod tests {
         assert_eq!(scheduler.held_remaining, Some(remaining));
         assert_eq!(scheduler.next_break_at, None);
 
-        let started_at = Instant::now();
+        // Capture the time immediately before and after starting the session.
+        let before_start = Instant::now();
         scheduler.start_manual_session();
+        let after_start = Instant::now();
 
-        let deadline = scheduler.next_break_at.expect("manual session should resume the countdown");
+        let deadline = scheduler.next_break_at.expect(
+            "manual session should resume the countdown"
+        );
+
         assert_eq!(scheduler.phase, Phase::Countdown);
-        assert!(deadline <= started_at + remaining);
-        assert!(deadline > started_at);
+
+        // The deadline must be within the time window of the function call.
+        assert!(deadline >= before_start + remaining);
+        assert!(deadline <= after_start + remaining);
+        assert!(deadline > after_start);
+
         assert_eq!(scheduler.held_remaining, None);
     }
+
     #[test]
     fn stopping_manual_session_preserves_remaining_time() {
         let mut config = AppConfig::default();
