@@ -42,12 +42,19 @@ fn show_result(title: &str, result: Result<(), String>) {
     }
 }
 
+// One shared MessageBoxW wrapper instead of two copies of the same unsafe code.
+#[cfg(windows)]
+fn message_box(title: &str, text: &str, flags: u32) {
+    use winapi::um::winuser::MessageBoxW;
+    let wide = |s: &str| -> Vec<u16> { s.encode_utf16().chain(std::iter::once(0)).collect() };
+    let (title, text) = (wide(title), wide(text));
+    unsafe { MessageBoxW(std::ptr::null_mut(), text.as_ptr(), title.as_ptr(), flags); }
+}
+
 #[cfg(windows)]
 fn show_message(title: &str, text: &str) {
-    use winapi::um::winuser::{MessageBoxW, MB_ICONINFORMATION, MB_OK};
-    let title: Vec<u16> = title.encode_utf16().chain(std::iter::once(0)).collect();
-    let text: Vec<u16> = text.encode_utf16().chain(std::iter::once(0)).collect();
-    unsafe { MessageBoxW(std::ptr::null_mut(), text.as_ptr(), title.as_ptr(), MB_OK | MB_ICONINFORMATION); }
+    use winapi::um::winuser::{MB_ICONINFORMATION, MB_OK};
+    message_box(title, text, MB_OK | MB_ICONINFORMATION);
 }
 
 #[cfg(not(windows))]
@@ -55,10 +62,8 @@ fn show_message(title: &str, text: &str) { println!("{title}: {text}"); }
 
 #[cfg(windows)]
 fn show_error(text: &str) {
-    use winapi::um::winuser::{MessageBoxW, MB_ICONERROR, MB_OK};
-    let title: Vec<u16> = "BreakGuard".encode_utf16().chain(std::iter::once(0)).collect();
-    let text: Vec<u16> = text.encode_utf16().chain(std::iter::once(0)).collect();
-    unsafe { MessageBoxW(std::ptr::null_mut(), text.as_ptr(), title.as_ptr(), MB_OK | MB_ICONERROR); }
+    use winapi::um::winuser::{MB_ICONERROR, MB_OK};
+    message_box("BreakGuard", text, MB_OK | MB_ICONERROR);
 }
 
 #[cfg(not(windows))]
