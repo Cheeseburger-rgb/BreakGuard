@@ -6,10 +6,14 @@ export component ActionButton inherits Rectangle {
     callback clicked();
 
     height: 46px;
-    border-radius: 12px;
-    background: !active ? #202722 : (primary ? accent : #242D27);
+    border-radius: self.height / 2;
+    background: !active ? #202722
+        : (primary ? (touch.pressed ? accent.darker(0.15) : (touch.has-hover ? accent.brighter(0.12) : accent))
+                   : (touch.pressed ? #1D251F : (touch.has-hover ? #2D3830 : #242D27)));
     border-width: 1px;
-    border-color: primary ? accent : #354239;
+    border-color: primary ? accent : ((touch.has-hover && active) ? #4A5C4F : #354239);
+    animate background { duration: 150ms; easing: ease-out; }
+    animate border-color { duration: 150ms; easing: ease-out; }
 
     Text {
         x: 0px; y: 0px; width: parent.width; height: parent.height;
@@ -21,7 +25,7 @@ export component ActionButton inherits Rectangle {
         horizontal-alignment: center;
         vertical-alignment: center;
     }
-    TouchArea {
+    touch := TouchArea {
         x: 0px; y: 0px; width: parent.width; height: parent.height;
         enabled: root.active;
         clicked => { root.clicked(); }
@@ -36,31 +40,36 @@ export component NavItem inherits Rectangle {
     callback activated();
 
     height: 46px;
-    border-radius: 11px;
-    background: selected ? #26372B : transparent;
+    border-radius: self.height / 2;
+    background: selected ? #26372B : (touch.has-hover ? #1B241E : transparent);
+    animate background { duration: 160ms; easing: ease-out; }
     Rectangle {
-        x: 0px; y: 7px; width: 3px; height: 32px;
+        x: 11px; y: (parent.height - self.height) / 2;
+        width: 4px; height: root.selected ? 18px : 0px;
         border-radius: 2px;
-        background: root.selected ? root.accent : transparent;
+        background: root.accent;
+        animate height { duration: 180ms; easing: ease-out; }
     }
     Text {
-        x: 17px; y: 0px; width: 27px; height: parent.height;
+        x: 19px; y: 0px; width: 27px; height: parent.height;
         text: root.glyph;
         color: root.selected ? root.accent : #87948B;
         font-size: 18px;
         horizontal-alignment: center;
         vertical-alignment: center;
+        animate color { duration: 160ms; easing: ease-out; }
     }
     Text {
-        x: 55px; y: 0px; width: parent.width - 65px; height: parent.height;
+        x: 57px; y: 0px; width: parent.width - 67px; height: parent.height;
         text: root.label;
         color: root.selected ? #EAF4EC : #A0AAA3;
         font-family: "Segoe UI";
         font-size: 14px;
         font-weight: root.selected ? 650 : 500;
         vertical-alignment: center;
+        animate color { duration: 160ms; easing: ease-out; }
     }
-    TouchArea { x: 0px; y: 0px; width: parent.width; height: parent.height; clicked => { root.activated(); } }
+    touch := TouchArea { x: 0px; y: 0px; width: parent.width; height: parent.height; clicked => { root.activated(); } }
 }
 
 export component ChoiceChip inherits Rectangle {
@@ -71,10 +80,12 @@ export component ChoiceChip inherits Rectangle {
     callback clicked();
 
     height: 39px;
-    border-radius: 10px;
-    background: selected ? #26392C : #1D2520;
+    border-radius: self.height / 2;
+    background: selected ? #26392C : ((touch.has-hover && active) ? #232D26 : #1D2520);
     border-width: 1px;
-    border-color: selected ? accent : #303B34;
+    border-color: selected ? accent : ((touch.has-hover && active) ? #43524A : #303B34);
+    animate background { duration: 150ms; easing: ease-out; }
+    animate border-color { duration: 150ms; easing: ease-out; }
     Text {
         x: 0px; y: 0px; width: parent.width; height: parent.height;
         text: root.label;
@@ -84,8 +95,9 @@ export component ChoiceChip inherits Rectangle {
         font-weight: selected ? 650 : 500;
         horizontal-alignment: center;
         vertical-alignment: center;
+        animate color { duration: 150ms; easing: ease-out; }
     }
-    TouchArea { x: 0px; y: 0px; width: parent.width; height: parent.height; enabled: root.active; clicked => { root.clicked(); } }
+    touch := TouchArea { x: 0px; y: 0px; width: parent.width; height: parent.height; enabled: root.active; clicked => { root.clicked(); } }
 }
 
 export component ModeCard inherits Rectangle {
@@ -97,17 +109,20 @@ export component ModeCard inherits Rectangle {
     callback clicked();
 
     height: 100px;
-    border-radius: 14px;
-    background: !active ? #171D19 : (selected ? #24332A : #1A211D);
+    border-radius: 24px;
+    background: !active ? #171D19 : (selected ? #24332A : (touch.has-hover ? #1E2822 : #1A211D));
     border-width: 1px;
-    border-color: selected ? accent : #303B34;
+    border-color: selected ? accent : ((touch.has-hover && active) ? #43524A : #303B34);
+    animate background { duration: 160ms; easing: ease-out; }
+    animate border-color { duration: 160ms; easing: ease-out; }
     Rectangle {
-        x: 14px; y: 17px; width: 9px; height: 9px;
+        x: 18px; y: 17px; width: 9px; height: 9px;
         border-radius: 5px;
         background: root.selected ? root.accent : #69766D;
+        animate background { duration: 160ms; easing: ease-out; }
     }
     Text {
-        x: 33px; y: 13px; width: parent.width - 44px; height: 25px;
+        x: 37px; y: 13px; width: parent.width - 52px; height: 25px;
         text: root.title;
         color: root.active ? #E8F0EA : #778179;
         font-family: "Segoe UI";
@@ -116,7 +131,7 @@ export component ModeCard inherits Rectangle {
         vertical-alignment: center;
     }
     Text {
-        x: 33px; y: 42px; width: parent.width - 45px; height: 45px;
+        x: 37px; y: 42px; width: parent.width - 55px; height: 45px;
         text: root.description;
         color: root.active ? #91A097 : #657168;
         font-family: "Segoe UI";
@@ -124,7 +139,7 @@ export component ModeCard inherits Rectangle {
         wrap: word-wrap;
         vertical-alignment: top;
     }
-    TouchArea { x: 0px; y: 0px; width: parent.width; height: parent.height; enabled: root.active; clicked => { root.clicked(); } }
+    touch := TouchArea { x: 0px; y: 0px; width: parent.width; height: parent.height; enabled: root.active; clicked => { root.clicked(); } }
 }
 
 export component StatCard inherits Rectangle {
@@ -134,29 +149,57 @@ export component StatCard inherits Rectangle {
     in property <string> glyph;
     in property <color> accent: #78E77E;
 
-    border-radius: 15px;
+    border-radius: 24px;
     background: #19211C;
     border-width: 1px;
     border-color: #2B3730;
     Text {
-        x: 17px; y: 15px; width: 30px; height: 28px;
+        x: 19px; y: 15px; width: 30px; height: 28px;
         text: root.glyph; color: root.accent; font-size: 19px;
         horizontal-alignment: center; vertical-alignment: center;
     }
     Text {
-        x: 54px; y: 14px; width: parent.width - 70px; height: 28px;
+        x: 56px; y: 14px; width: parent.width - 72px; height: 28px;
         text: root.label; color: #94A198; font-size: 12px;
         font-family: "Segoe UI"; vertical-alignment: center;
     }
     Text {
-        x: 17px; y: 53px; width: parent.width - 34px; height: 38px;
+        x: 19px; y: 53px; width: parent.width - 38px; height: 38px;
         text: root.value; color: #EDF4EF; font-size: 25px;
         font-family: "Segoe UI"; font-weight: 700; vertical-alignment: center;
     }
     Text {
-        x: 17px; y: 95px; width: parent.width - 34px; height: 24px;
+        x: 19px; y: 95px; width: parent.width - 38px; height: 24px;
         text: root.detail; color: #748178; font-size: 11px;
         font-family: "Segoe UI"; vertical-alignment: center;
     }
 }
 
+// A pill-shaped text field. Replaces the stock LineEdit, whose corners can't be rounded.
+export component RoundedEdit inherits Rectangle {
+    in-out property <string> text <=> input.text;
+    in property <bool> enabled: true;
+    in property <color> accent: #78E77E;
+    callback accepted(string);
+
+    height: 40px;
+    border-radius: self.height / 2;
+    background: enabled ? #141B17 : #171D19;
+    border-width: 1px;
+    border-color: input.has-focus ? accent : #303B34;
+    animate border-color { duration: 150ms; easing: ease-out; }
+
+    input := TextInput {
+        x: 18px; y: 0px;
+        width: parent.width - 36px; height: parent.height;
+        vertical-alignment: center;
+        color: root.enabled ? #E8F0EA : #68736C;
+        font-family: "Segoe UI";
+        font-size: 14px;
+        single-line: true;
+        read-only: !root.enabled;
+        selection-background-color: #34523C;
+        selection-foreground-color: #F1F7F2;
+        accepted => { root.accepted(self.text); }
+    }
+}

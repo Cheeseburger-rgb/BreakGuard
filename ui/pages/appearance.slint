@@ -8,10 +8,15 @@ export component AppearancePage inherits Rectangle {
     callback toggle-quiet();
 
     background: transparent;
+    // Gentle fade-in each time this page is opened.
+    property <float> appear: 0;
+    opacity: root.appear;
+    animate appear { duration: 240ms; easing: ease-out; }
+    init => { root.appear = 1; }
     Text { x: 0px; y: 0px; text: "Appearance"; color: #ECF3ED; font-size: 23px; font-weight: 700; }
     Text { x: 0px; y: 34px; text: "A calm interface that stays out of your way."; color: #91A096; font-size: 13px; }
 
-    Rectangle { x: 0px; y: 80px; width: parent.width; height: 174px; border-radius: 17px; background: #171F1A; border-width: 1px; border-color: #2B3730;
+    Rectangle { x: 0px; y: 80px; width: parent.width; height: 174px; border-radius: 26px; background: #171F1A; border-width: 1px; border-color: #2B3730;
         Text { x: 20px; y: 18px; text: "ACCENT COLOUR"; color: #A5B1A8; font-size: 11px; font-weight: 700; letter-spacing: 0.8px; }
         ChoiceChip { x: 20px; y: 57px; width: 110px; label: "Green"; selected: root.accent-name == "green"; accent: #78E77E; clicked => { root.select-accent("green"); } }
         ChoiceChip { x: 143px; y: 57px; width: 110px; label: "Blue"; selected: root.accent-name == "blue"; accent: #7EB4FF; clicked => { root.select-accent("blue"); } }
@@ -20,7 +25,7 @@ export component AppearancePage inherits Rectangle {
         Text { x: 20px; y: 139px; text: "Dark appearance is the current default theme."; color: #718076; font-size: 10px; }
     }
 
-    Rectangle { x: 0px; y: 274px; width: parent.width; height: 132px; border-radius: 17px; background: #171F1A; border-width: 1px; border-color: #2B3730;
+    Rectangle { x: 0px; y: 274px; width: parent.width; height: 132px; border-radius: 26px; background: #171F1A; border-width: 1px; border-color: #2B3730;
         Text { x: 20px; y: 18px; text: "INTERFACE"; color: #A5B1A8; font-size: 11px; font-weight: 700; letter-spacing: 0.8px; }
         Text { x: 20px; y: 55px; text: "Silent advance warning"; color: #E7EEE8; font-size: 14px; font-weight: 600; }
         Text { x: 20px; y: 80px; text: "Show the advance warning visually without spoken audio."; color: #829087; font-size: 11px; }

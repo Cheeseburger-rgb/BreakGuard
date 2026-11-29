@@ -23,11 +23,20 @@ export component HomePage inherits Rectangle {
     callback start-session();
     callback stop-session();
 
+    // The ring glides toward each new value instead of jumping once per second.
+    property <float> shown: root.progress;
+    animate shown { duration: 500ms; easing: ease-in-out; }
+
     background: transparent;
+    // Gentle fade-in each time this page is opened.
+    property <float> appear: 0;
+    opacity: root.appear;
+    animate appear { duration: 240ms; easing: ease-out; }
+    init => { root.appear = 1; }
 
     Rectangle {
         x: 0px; y: 0px; width: parent.width; height: 420px;
-        border-radius: 20px; background: #171F1A;
+        border-radius: 30px; background: #171F1A;
         border-width: 1px; border-color: #2B3730;
 
         // Left: the primary countdown, kept visually dominant.
@@ -40,6 +49,14 @@ export component HomePage inherits Rectangle {
             border-radius: 118px;
             background: #141B17;
 
+            // Soft halo around the ring.
+            Rectangle {
+                x: -7px; y: -7px; width: 250px; height: 250px;
+                border-radius: 125px;
+                background: transparent;
+                border-width: 6px; border-color: root.accent.with-alpha(0.08);
+            }
+
             // One circular track with a progress arc drawn on the exact same
             // centerline. This replaces the previous pair of nested borders,
             // which looked like two separate concentric rings.
@@ -49,31 +66,31 @@ export component HomePage inherits Rectangle {
                 commands: "M 118 13 A 105 105 0 0 1 118 223 A 105 105 0 0 1 118 13 Z";
                 fill: transparent;
                 stroke: #34443A;
-                stroke-width: 8px;
+                stroke-width: 10px;
             }
-            if root.progress >= 0.999: Path {
+            if root.shown >= 0.999: Path {
                 x: 0px; y: 0px; width: 236px; height: 236px;
                 viewbox-width: 236; viewbox-height: 236;
                 commands: "M 118 13 A 105 105 0 0 1 118 223 A 105 105 0 0 1 118 13 Z";
                 fill: transparent;
                 stroke: root.accent;
-                stroke-width: 8px;
+                stroke-width: 10px;
                 stroke-line-cap: round;
             }
-            if root.progress > 0.0 && root.progress < 0.999: Path {
+            if root.shown > 0.0 && root.shown < 0.999: Path {
                 x: 0px; y: 0px; width: 236px; height: 236px;
                 viewbox-width: 236; viewbox-height: 236;
                 fill: transparent;
                 stroke: root.accent;
-                stroke-width: 8px;
+                stroke-width: 10px;
                 stroke-line-cap: round;
                 MoveTo { x: 118; y: 13; }
                 ArcTo {
                     radius-x: 105;
                     radius-y: 105;
-                    x: 118 + 105 * sin(root.progress * 360deg);
-                    y: 118 - 105 * cos(root.progress * 360deg);
-                    large-arc: root.progress > 0.5;
+                    x: 118 + 105 * sin(root.shown * 360deg);
+                    y: 118 - 105 * cos(root.shown * 360deg);
+                    large-arc: root.shown > 0.5;
                     sweep: true;
                 }
             }
@@ -81,11 +98,11 @@ export component HomePage inherits Rectangle {
             Text { x: 30px; y: 124px; width: 160px; text: root.progress-label; color: #91A096; font-size: 10px; horizontal-alignment: center; }
         }
         // Divider and concise routine summary, similar to a compact utility panel.
-        Rectangle { x: parent.width * 0.57; y: 25px; width: 1px; height: 370px; background: #2B3730; }
+        Rectangle { x: parent.width * 0.57; y: 25px; width: 1px; height: 370px; border-radius: 1px; background: #2B3730; }
         Text { x: parent.width * 0.61; y: 27px; text: "CURRENT ROUTINE"; color: #849389; font-size: 11px; font-weight: 700; letter-spacing: 1.1px; }
         Text { x: parent.width * 0.61; y: 61px; text: "ENFORCEMENT"; color: #718076; font-size: 10px; font-weight: 700; }
         Text { x: parent.width * 0.61; y: 82px; width: parent.width * 0.34; height: 27px; text: root.mode-label; color: #EAF1EB; font-size: 17px; font-weight: 650; }
-        Rectangle { x: parent.width * 0.61; y: 122px; width: parent.width * 0.34; height: 1px; background: #2B3730; }
+        Rectangle { x: parent.width * 0.61; y: 122px; width: parent.width * 0.34; height: 1px; border-radius: 1px; background: #2B3730; }
         Text { x: parent.width * 0.61; y: 143px; text: "BREAK INTERVAL"; color: #718076; font-size: 10px; font-weight: 700; }
         Text { x: parent.width * 0.61; y: 165px; width: parent.width * 0.34; height: 28px; text: root.interval-label; color: #EAF1EB; font-size: 17px; font-weight: 650; }
         Text { x: parent.width * 0.61; y: 207px; text: "BREAK LENGTH"; color: #718076; font-size: 10px; font-weight: 700; }

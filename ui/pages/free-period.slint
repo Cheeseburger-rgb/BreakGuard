@@ -1,5 +1,4 @@
-import { ActionButton, ChoiceChip } from "../components.slint";
-import { LineEdit } from "std-widgets.slint";
+import { ActionButton, ChoiceChip, RoundedEdit } from "../components.slint";
 
 export component FreePeriodPage inherits Rectangle {
     in property <string> start-time: "19:00";
@@ -20,31 +19,36 @@ export component FreePeriodPage inherits Rectangle {
     callback save-free-period();
 
     background: transparent;
+    // Gentle fade-in each time this page is opened.
+    property <float> appear: 0;
+    opacity: root.appear;
+    animate appear { duration: 240ms; easing: ease-out; }
+    init => { root.appear = 1; }
 
     Text { x: 0px; y: 0px; text: "Daily Free Period"; color: #ECF3ED; font-size: 23px; font-weight: 700; }
     Text { x: 0px; y: 34px; text: "Reserve one uninterrupted 1–2 hour window without scheduled blockages."; color: #91A096; font-size: 13px; }
 
     Rectangle {
         x: 0px; y: 76px; width: parent.width; height: 340px;
-        border-radius: 18px; background: #171F1A; border-width: 1px; border-color: #2B3730;
+        border-radius: 28px; background: #171F1A; border-width: 1px; border-color: #2B3730;
 
         Rectangle {
             x: 20px; y: 20px; width: 340px; height: 300px;
-            border-radius: 15px; background: #1C2820; border-width: 1px; border-color: #304237;
+            border-radius: 24px; background: #1C2820; border-width: 1px; border-color: #304237;
             Text { x: 18px; y: 17px; text: "TODAY'S ALLOWANCE"; color: #91A096; font-size: 10px; font-weight: 700; letter-spacing: 1px; }
             Text { x: 18px; y: 54px; width: 300px; height: 34px; text: root.status-label; color: root.active ? root.accent : #ECF3ED; font-size: 21px; font-weight: 700; }
             Text { x: 18px; y: 101px; width: 300px; height: 83px; text: root.status-detail; color: #A2AEA5; font-size: 12px; wrap: word-wrap; }
-            if root.has-booking: Rectangle { x: 18px; y: 199px; width: 304px; height: 1px; background: #344239; }
+            if root.has-booking: Rectangle { x: 18px; y: 199px; width: 304px; height: 1px; border-radius: 1px; background: #344239; }
             if root.has-booking: Text { x: 18px; y: 214px; text: root.active ? "LOCKED END TIME" : "SCHEDULED END TIME"; color: #91A096; font-size: 10px; font-weight: 700; letter-spacing: 0.8px; }
             if root.has-booking: Text { x: 18px; y: 239px; text: root.end-time; color: root.accent; font-size: 23px; font-weight: 700; }
         }
 
         Rectangle {
             x: 380px; y: 20px; width: parent.width - 400px; height: 300px;
-            border-radius: 15px; background: #141B17; border-width: 1px; border-color: #2B3730;
+            border-radius: 24px; background: #141B17; border-width: 1px; border-color: #2B3730;
             Text { x: 20px; y: 17px; text: "START TIME"; color: #A5B1A8; font-size: 10px; font-weight: 700; letter-spacing: 0.9px; }
-            start_time_input := LineEdit {
-                x: 20px; y: 42px; width: 166px; height: 42px;
+            start_time_input := RoundedEdit {
+                x: 20px; y: 42px; width: 166px; height: 42px; accent: root.accent;
                 text: root.start-time;
                 enabled: root.can-edit && !root.test-mode;
                 accepted(value) => { root.change-start-time(value); }
@@ -78,7 +82,7 @@ export component FreePeriodPage inherits Rectangle {
 
     Rectangle {
         x: 0px; y: 436px; width: parent.width; height: 112px;
-        border-radius: 15px; background: #171F1A; border-width: 1px; border-color: #2B3730;
+        border-radius: 24px; background: #171F1A; border-width: 1px; border-color: #2B3730;
         Text { x: 18px; y: 16px; text: "HOW IT WORKS"; color: #A5B1A8; font-size: 10px; font-weight: 700; letter-spacing: 0.9px; }
         Text {
             x: 18px; y: 41px; width: parent.width - 36px; height: 56px;

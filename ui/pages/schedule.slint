@@ -1,5 +1,4 @@
-import { ChoiceChip, ModeCard, ActionButton } from "../components.slint";
-import { LineEdit } from "std-widgets.slint";
+import { ChoiceChip, ModeCard, ActionButton, RoundedEdit } from "../components.slint";
 
 export component SchedulePage inherits Rectangle {
     in property <int> interval-minutes: 25;
@@ -22,10 +21,15 @@ export component SchedulePage inherits Rectangle {
     callback stop-session();
 
     background: transparent;
+    // Gentle fade-in each time this page is opened.
+    property <float> appear: 0;
+    opacity: root.appear;
+    animate appear { duration: 240ms; easing: ease-out; }
+    init => { root.appear = 1; }
     Text { x: 0px; y: 0px; text: "Break schedule"; color: #ECF3ED; font-size: 23px; font-weight: 700; }
     Text { x: 0px; y: 34px; text: "Choose the rhythm that works for your day."; color: #91A096; font-size: 13px; }
 
-    Rectangle { x: 0px; y: 74px; width: parent.width; height: 172px; border-radius: 17px; background: #171F1A; border-width: 1px; border-color: #2B3730;
+    Rectangle { x: 0px; y: 74px; width: parent.width; height: 172px; border-radius: 26px; background: #171F1A; border-width: 1px; border-color: #2B3730;
         Text { x: 20px; y: 17px; text: "BREAK INTERVAL"; color: #A5B1A8; font-size: 11px; font-weight: 700; letter-spacing: 0.8px; }
         ChoiceChip { x: 20px; y: 50px; width: 91px; label: "10 min"; selected: root.interval-minutes == 10; active: !root.test-mode; accent: root.accent; clicked => { root.select-interval(10); } }
         ChoiceChip { x: 120px; y: 50px; width: 91px; label: "15 min"; selected: root.interval-minutes == 15; active: !root.test-mode; accent: root.accent; clicked => { root.select-interval(15); } }
@@ -38,7 +42,7 @@ export component SchedulePage inherits Rectangle {
         Text { x: 20px; y: 111px; text: "A changed interval is queued and starts after the upcoming break ends."; color: #829087; font-size: 11px; }
     }
 
-    Rectangle { x: 0px; y: 262px; width: parent.width; height: 126px; border-radius: 17px; background: #171F1A; border-width: 1px; border-color: #2B3730;
+    Rectangle { x: 0px; y: 262px; width: parent.width; height: 126px; border-radius: 26px; background: #171F1A; border-width: 1px; border-color: #2B3730;
         Text { x: 20px; y: 17px; text: "BREAK LENGTH"; color: #A5B1A8; font-size: 11px; font-weight: 700; letter-spacing: 0.8px; }
         ChoiceChip { x: 20px; y: 50px; width: 100px; label: "5 minutes"; selected: root.break-minutes == 5; active: !root.test-mode; accent: root.accent; clicked => { root.select-break-length(5); } }
         ChoiceChip { x: 132px; y: 50px; width: 110px; label: "10 minutes"; selected: root.break-minutes == 10; active: !root.test-mode; accent: root.accent; clicked => { root.select-break-length(10); } }
@@ -59,12 +63,12 @@ export component SchedulePage inherits Rectangle {
     ModeCard { x: (parent.width - 14px) / 3 + 7px; y: 432px; width: (parent.width - 28px) / 3; active: !root.test-mode; title: "Scheduled Hours"; description: "Run reminders only inside your chosen daily time window."; selected: root.mode == "scheduled"; accent: root.accent; clicked => { root.select-mode("scheduled"); } }
     ModeCard { x: 2 * ((parent.width - 14px) / 3 + 7px); y: 432px; width: (parent.width - 28px) / 3; active: !root.test-mode; title: "Manual Sessions"; description: "Start and stop break reminders whenever you choose."; selected: root.mode == "manual"; accent: root.accent; clicked => { root.select-mode("manual"); } }
 
-    if root.mode == "scheduled": Rectangle { x: 0px; y: 548px; width: parent.width; height: 91px; border-radius: 15px; background: #171F1A; border-width: 1px; border-color: #2B3730;
+    if root.mode == "scheduled": Rectangle { x: 0px; y: 548px; width: parent.width; height: 91px; border-radius: 24px; background: #171F1A; border-width: 1px; border-color: #2B3730;
         Text { x: 16px; y: 12px; text: "ACTIVE HOURS"; color: #A5B1A8; font-size: 11px; font-weight: 700; }
         Text { x: 16px; y: 45px; text: "From"; color: #98A69D; font-size: 12px; }
-        LineEdit { x: 58px; y: 36px; width: 110px; height: 38px; text: root.start-time; enabled: !root.test-mode; accepted(value) => { root.change-start-time(value); } }
+        RoundedEdit { x: 58px; y: 36px; width: 110px; height: 38px; accent: root.accent; text: root.start-time; enabled: !root.test-mode; accepted(value) => { root.change-start-time(value); } }
         Text { x: 190px; y: 45px; text: "Until"; color: #98A69D; font-size: 12px; }
-        LineEdit { x: 240px; y: 36px; width: 110px; height: 38px; text: root.end-time; enabled: !root.test-mode; accepted(value) => { root.change-end-time(value); } }
+        RoundedEdit { x: 240px; y: 36px; width: 110px; height: 38px; accent: root.accent; text: root.end-time; enabled: !root.test-mode; accepted(value) => { root.change-end-time(value); } }
         Text { x: 376px; y: 44px; text: "24-hour time (for example, 08:00 to 22:00)."; color: #77857B; font-size: 11px; }
     }
     if root.mode == "manual": ActionButton { x: 0px; y: 552px; width: 200px; active: !root.test-mode; label: root.manual-session-active ? "End manual session" : "Start manual session"; primary: !root.manual-session-active; accent: root.accent; clicked => { if (root.manual-session-active) { root.stop-session(); } else { root.start-session(); } } }

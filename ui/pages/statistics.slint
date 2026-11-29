@@ -9,20 +9,25 @@ export component StatisticsPage inherits Rectangle {
     in property <color> accent: #78E77E;
 
     background: transparent;
+    // Gentle fade-in each time this page is opened.
+    property <float> appear: 0;
+    opacity: root.appear;
+    animate appear { duration: 240ms; easing: ease-out; }
+    init => { root.appear = 1; }
     Text { x: 0px; y: 0px; text: "Activity"; color: #ECF3ED; font-size: 23px; font-weight: 700; }
     Text { x: 0px; y: 34px; text: "A quiet summary of today's BreakGuard activity."; color: #91A096; font-size: 13px; }
 
     StatCard { x: 0px; y: 82px; width: (parent.width - 24px) / 2; height: 132px; label: "Scheduled time today"; value: root.focus-today; detail: "Time during active schedules"; glyph: "◷"; accent: root.accent; }
     StatCard { x: (parent.width - 24px) / 2 + 24px; y: 82px; width: (parent.width - 24px) / 2; height: 132px; label: "Breaks completed"; value: root.breaks-today; detail: "Completed break periods"; glyph: "✓"; accent: root.accent; }
 
-    Rectangle { x: 0px; y: 239px; width: parent.width; height: 210px; border-radius: 17px; background: #171F1A; border-width: 1px; border-color: #2B3730;
+    Rectangle { x: 0px; y: 239px; width: parent.width; height: 210px; border-radius: 26px; background: #171F1A; border-width: 1px; border-color: #2B3730;
         Text { x: 20px; y: 18px; text: "CURRENT ROUTINE"; color: #A5B1A8; font-size: 11px; font-weight: 700; letter-spacing: 0.8px; }
         Text { x: 20px; y: 57px; text: "Enforcement mode"; color: #91A096; font-size: 12px; }
         Text { x: 250px; y: 57px; text: root.active-mode; color: #E7EEE8; font-size: 13px; font-weight: 600; }
-        Rectangle { x: 20px; y: 96px; width: parent.width - 40px; height: 1px; background: #2B3730; }
+        Rectangle { x: 20px; y: 96px; width: parent.width - 40px; height: 1px; border-radius: 1px; background: #2B3730; }
         Text { x: 20px; y: 116px; text: "Break interval"; color: #91A096; font-size: 12px; }
         Text { x: 250px; y: 116px; text: root.active-interval; color: #E7EEE8; font-size: 13px; font-weight: 600; }
-        Rectangle { x: 20px; y: 155px; width: parent.width - 40px; height: 1px; background: #2B3730; }
+        Rectangle { x: 20px; y: 155px; width: parent.width - 40px; height: 1px; border-radius: 1px; background: #2B3730; }
         Text { x: 20px; y: 175px; text: "Status"; color: #91A096; font-size: 12px; }
         Text { x: 250px; y: 175px; text: root.current-status; color: root.accent; font-size: 13px; font-weight: 600; }
     }
