@@ -1,4 +1,4 @@
-import { ActionButton, NavItem, ChoiceChip } from "components.slint";
+import { ActionButton, NavItem, ChoiceChip, TrafficLights } from "components.slint";
 import { HomePage } from "pages/home.slint";
 import { SchedulePage } from "pages/schedule.slint";
 import { StatisticsPage } from "pages/statistics.slint";
@@ -8,10 +8,13 @@ import { BreakPage } from "pages/break.slint";
 
 export component MainWindow inherits Window {
     title: "BreakGuard";
+    // Frameless: the title bar at the top of this window is drawn below instead.
+    no-frame: true;
+    resize-border-width: 6px;
     preferred-width: 1220px;
-    preferred-height: 820px;
+    preferred-height: 856px;
     min-width: 1120px;
-    min-height: 800px;
+    min-height: 836px;
     background: #101612;
     icon: @image-url("../assets/breakguard-icon-preview.png");
 
@@ -74,10 +77,15 @@ export component MainWindow inherits Window {
     callback change-free-period-start-time(string, string);
     callback select-free-period-duration(int);
     callback save-free-period();
+    callback drag-window(length, length);
+    callback minimize-window();
+    callback toggle-maximize();
+    callback close-window();
 
     Rectangle {
+        x: 0px; y: 36px;
         width: parent.width;
-        height: parent.height;
+        height: parent.height - 36px;
         background: #101612;
 
         Rectangle {
@@ -172,6 +180,33 @@ export component MainWindow inherits Window {
             }
         }
 
+    }
+
+    // macOS-style title bar: drag to move, double-click to maximize.
+    Rectangle {
+        x: 0px; y: 0px; width: parent.width; height: 36px;
+        background: #101612;
+        Text {
+            x: 0px; y: 0px; width: parent.width; height: parent.height;
+            text: "BreakGuard";
+            color: #6E7C72;
+            font-family: "Segoe UI";
+            font-size: 12px;
+            font-weight: 600;
+            horizontal-alignment: center;
+            vertical-alignment: center;
+        }
+        TouchArea {
+            x: 0px; y: 0px; width: parent.width; height: parent.height;
+            moved => { root.drag-window(self.mouse-x - self.pressed-x, self.mouse-y - self.pressed-y); }
+            double-clicked => { root.toggle-maximize(); }
+        }
+        TrafficLights {
+            x: 18px; y: 0px;
+            close => { root.close-window(); }
+            minimize => { root.minimize-window(); }
+            zoom => { root.toggle-maximize(); }
+        }
     }
 }
 

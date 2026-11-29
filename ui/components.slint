@@ -297,3 +297,63 @@ export component TimeField inherits Rectangle {
         }
     }
 }
+
+component TrafficLight inherits Rectangle {
+    in property <color> base: #FF5F57;
+    in property <string> glyph;
+    in property <bool> show-glyph: false;
+    out property <bool> hovered: touch.has-hover;
+    callback clicked();
+
+    width: 13px;
+    height: 13px;
+    border-radius: 7px;
+    background: touch.pressed ? base.darker(0.2) : base;
+    border-width: 0.5px;
+    border-color: base.darker(0.3);
+    animate background { duration: 100ms; easing: ease-out; }
+
+    Text {
+        x: 0px; y: 0px; width: parent.width; height: parent.height;
+        text: root.glyph;
+        color: #1E1E1E;
+        font-family: "Segoe UI";
+        font-size: 10px;
+        font-weight: 800;
+        horizontal-alignment: center;
+        vertical-alignment: center;
+        opacity: root.show-glyph ? 0.7 : 0.0;
+        animate opacity { duration: 100ms; easing: ease-out; }
+    }
+    touch := TouchArea {
+        x: 0px; y: 0px; width: parent.width; height: parent.height;
+        clicked => { root.clicked(); }
+    }
+}
+
+// Red / yellow / green window buttons. Glyphs appear while hovering any of them.
+export component TrafficLights inherits Rectangle {
+    callback close();
+    callback minimize();
+    callback zoom();
+
+    width: 55px;
+    height: 36px;
+    property <bool> any-hover: close_light.hovered || min_light.hovered || zoom_light.hovered;
+
+    close_light := TrafficLight {
+        x: 0px; y: (parent.height - self.height) / 2;
+        base: #FF5F57; glyph: "×"; show-glyph: root.any-hover;
+        clicked => { root.close(); }
+    }
+    min_light := TrafficLight {
+        x: 21px; y: (parent.height - self.height) / 2;
+        base: #FEBC2E; glyph: "−"; show-glyph: root.any-hover;
+        clicked => { root.minimize(); }
+    }
+    zoom_light := TrafficLight {
+        x: 42px; y: (parent.height - self.height) / 2;
+        base: #28C840; glyph: "+"; show-glyph: root.any-hover;
+        clicked => { root.zoom(); }
+    }
+}

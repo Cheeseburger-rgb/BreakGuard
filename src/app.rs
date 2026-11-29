@@ -567,6 +567,46 @@ pub fn run(test_mode: bool) -> Result<(), String> {
             }
         });
     }
+    // The dashboard is frameless, so its title-bar buttons and dragging are handled here.
+    {
+        let weak = window.as_weak();
+        window.on_drag_window(move |dx, dy| {
+            if let Some(w) = weak.upgrade() {
+                let win = w.window();
+                if win.is_maximized() { return; }
+                let scale = win.scale_factor();
+                let pos = win.position();
+                win.set_position(slint::PhysicalPosition::new(
+                    pos.x + (dx * scale).round() as i32,
+                    pos.y + (dy * scale).round() as i32,
+                ));
+            }
+        });
+    }
+    {
+        let weak = window.as_weak();
+        window.on_minimize_window(move || {
+            if let Some(w) = weak.upgrade() { w.window().set_minimized(true); }
+        });
+    }
+    {
+        let weak = window.as_weak();
+        window.on_toggle_maximize(move || {
+            if let Some(w) = weak.upgrade() {
+                let win = w.window();
+                win.set_maximized(!win.is_maximized());
+            }
+        });
+    }
+    {
+        // Same behaviour as the old close button: hide to the tray.
+        let weak = window.as_weak();
+        window.on_close_window(move || {
+            if let Some(w) = weak.upgrade() {
+                if let Err(error) = w.hide() { eprintln!("BreakGuard: could not hide the dashboard: {error}"); }
+            }
+        });
+    }
     {
         let weak_window = window.as_weak();
         tray.on_show_app(move || {
