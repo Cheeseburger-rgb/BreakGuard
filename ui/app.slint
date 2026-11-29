@@ -235,8 +235,9 @@ export component BreakWindow inherits Window {
 // A brief, non-modal, always-on-top reminder appears at the configured lead time before a break.
 export component PreBreakWarningWindow inherits Window {
     title: "BreakGuard — save your work";
+    no-frame: true;
     preferred-width: 460px;
-    preferred-height: 190px;
+    preferred-height: 214px;
     always-on-top: true;
     background: #101612;
     icon: @image-url("../assets/breakguard-icon-preview.png");
@@ -244,6 +245,7 @@ export component PreBreakWarningWindow inherits Window {
     in-out property <string> heading-text: "Your break starts in 1 minute";
     in-out property <string> message-text: "Save your work now. BreakGuard will start your scheduled break shortly.";
     callback dismiss();
+    callback drag-window(length, length);
 
     Rectangle {
         x: 0px; y: 0px; width: parent.width; height: parent.height;
@@ -251,19 +253,29 @@ export component PreBreakWarningWindow inherits Window {
         border-width: 1px;
         border-color: #304036;
         border-radius: 28px;
-        Rectangle { x: 16px; y: 22px; width: 5px; height: parent.height - 44px; background: root.accent; border-radius: 3px; }
+        TouchArea {
+            x: 0px; y: 0px; width: parent.width; height: 36px;
+            moved => { root.drag-window(self.mouse-x - self.pressed-x, self.mouse-y - self.pressed-y); }
+        }
+        TrafficLights {
+            x: 20px; y: 0px;
+            minimize-enabled: false;
+            zoom-enabled: false;
+            close => { root.dismiss(); }
+        }
+        Rectangle { x: 16px; y: 46px; width: 5px; height: parent.height - 68px; background: root.accent; border-radius: 3px; }
         Text {
-            x: 24px; y: 20px; width: parent.width - 48px; height: 30px;
+            x: 24px; y: 46px; width: parent.width - 48px; height: 30px;
             text: root.heading-text;
             color: #EDF4EE; font-size: 21px; font-weight: 700;
         }
         Text {
-            x: 24px; y: 58px; width: parent.width - 48px; height: 42px;
+            x: 24px; y: 84px; width: parent.width - 48px; height: 42px;
             text: root.message-text;
             color: #A8B8AC; font-size: 13px; wrap: word-wrap;
         }
         ActionButton {
-            x: parent.width - 146px; y: 126px; width: 120px; height: 40px;
+            x: parent.width - 146px; y: 152px; width: 120px; height: 40px;
             label: "Got it"; primary: true; accent: root.accent;
             clicked => { root.dismiss(); }
         }

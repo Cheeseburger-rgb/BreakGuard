@@ -302,15 +302,16 @@ component TrafficLight inherits Rectangle {
     in property <color> base: #FF5F57;
     in property <string> glyph;
     in property <bool> show-glyph: false;
-    out property <bool> hovered: touch.has-hover;
+    in property <bool> active: true;
+    out property <bool> hovered: touch.has-hover && root.active;
     callback clicked();
 
     width: 13px;
     height: 13px;
     border-radius: 7px;
-    background: touch.pressed ? base.darker(0.2) : base;
+    background: !root.active ? #3A423D : (touch.pressed ? base.darker(0.2) : base);
     border-width: 0.5px;
-    border-color: base.darker(0.3);
+    border-color: !root.active ? #2F3631 : base.darker(0.3);
     animate background { duration: 100ms; easing: ease-out; }
 
     Text {
@@ -327,6 +328,7 @@ component TrafficLight inherits Rectangle {
     }
     touch := TouchArea {
         x: 0px; y: 0px; width: parent.width; height: parent.height;
+        enabled: root.active;
         clicked => { root.clicked(); }
     }
 }
@@ -336,6 +338,8 @@ export component TrafficLights inherits Rectangle {
     callback close();
     callback minimize();
     callback zoom();
+    in property <bool> minimize-enabled: true;
+    in property <bool> zoom-enabled: true;
 
     width: 55px;
     height: 36px;
@@ -348,12 +352,12 @@ export component TrafficLights inherits Rectangle {
     }
     min_light := TrafficLight {
         x: 21px; y: (parent.height - self.height) / 2;
-        base: #FEBC2E; glyph: "−"; show-glyph: root.any-hover;
+        base: #FEBC2E; glyph: "−"; show-glyph: root.any-hover; active: root.minimize-enabled;
         clicked => { root.minimize(); }
     }
     zoom_light := TrafficLight {
         x: 42px; y: (parent.height - self.height) / 2;
-        base: #28C840; glyph: "+"; show-glyph: root.any-hover;
+        base: #28C840; glyph: "+"; show-glyph: root.any-hover; active: root.zoom-enabled;
         clicked => { root.zoom(); }
     }
 }

@@ -402,6 +402,17 @@ fn accent_color(name: &str) -> slint::Color {
     }
 }
 
+/// Moves a frameless window by a drag offset given in logical pixels.
+fn drag_window_by(win: &slint::Window, dx: f32, dy: f32) {
+    if win.is_maximized() { return; }
+    let scale = win.scale_factor();
+    let pos = win.position();
+    win.set_position(slint::PhysicalPosition::new(
+        pos.x + (dx * scale).round() as i32,
+        pos.y + (dy * scale).round() as i32,
+    ));
+}
+
 pub fn run(test_mode: bool) -> Result<(), String> {
     #[cfg(windows)]
     let _instance = crate::platform::SingleInstance::acquire()?;
@@ -571,16 +582,13 @@ pub fn run(test_mode: bool) -> Result<(), String> {
     {
         let weak = window.as_weak();
         window.on_drag_window(move |dx, dy| {
-            if let Some(w) = weak.upgrade() {
-                let win = w.window();
-                if win.is_maximized() { return; }
-                let scale = win.scale_factor();
-                let pos = win.position();
-                win.set_position(slint::PhysicalPosition::new(
-                    pos.x + (dx * scale).round() as i32,
-                    pos.y + (dy * scale).round() as i32,
-                ));
-            }
+            if let Some(w) = weak.upgrade() { drag_window_by(w.window(), dx, dy); }
+        });
+    }
+    {
+        let weak = warning_window.as_weak();
+        warning_window.on_drag_window(move |dx, dy| {
+            if let Some(w) = weak.upgrade() { drag_window_by(w.window(), dx, dy); }
         });
     }
     {
