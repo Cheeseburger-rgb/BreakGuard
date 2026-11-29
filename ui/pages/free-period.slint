@@ -1,7 +1,8 @@
-import { ActionButton, ChoiceChip, RoundedEdit } from "../components.slint";
+import { ActionButton, ChoiceChip, TimeField } from "../components.slint";
 
 export component FreePeriodPage inherits Rectangle {
-    in property <string> start-time: "19:00";
+    in property <string> start-time: "7:00";
+    in property <string> start-period: "PM";
     in property <int> duration-minutes: 60;
     in property <string> status-label: "Available today";
     in property <string> status-detail: "Schedule one uninterrupted free period today.";
@@ -14,7 +15,7 @@ export component FreePeriodPage inherits Rectangle {
     in property <bool> test-mode: false;
     in property <color> accent: #78E77E;
 
-    callback change-start-time(string);
+    callback change-start-time(string, string);
     callback select-duration(int);
     callback save-free-period();
 
@@ -47,13 +48,14 @@ export component FreePeriodPage inherits Rectangle {
             x: 380px; y: 20px; width: parent.width - 400px; height: 300px;
             border-radius: 24px; background: #141B17; border-width: 1px; border-color: #2B3730;
             Text { x: 20px; y: 17px; text: "START TIME"; color: #A5B1A8; font-size: 10px; font-weight: 700; letter-spacing: 0.9px; }
-            start_time_input := RoundedEdit {
-                x: 20px; y: 42px; width: 166px; height: 42px; accent: root.accent;
-                text: root.start-time;
+            start_time_input := TimeField {
+                x: 20px; y: 42px; width: 252px; height: 42px; accent: root.accent;
+                time: root.start-time;
+                period: root.start-period;
                 enabled: root.can-edit && !root.test-mode;
-                accepted(value) => { root.change-start-time(value); }
+                committed(value, period) => { root.change-start-time(value, period); }
             }
-            Text { x: 202px; y: 56px; width: parent.width - 225px; height: 28px; text: "24-hour local time (HH:MM)"; color: #78867C; font-size: 11px; vertical-alignment: center; }
+            Text { x: 290px; y: 56px; width: parent.width - 310px; height: 28px; text: "Local time, like 7:30"; color: #78867C; font-size: 11px; vertical-alignment: center; }
 
             Text { x: 20px; y: 105px; text: "DURATION"; color: #A5B1A8; font-size: 10px; font-weight: 700; letter-spacing: 0.9px; }
             ChoiceChip { x: 20px; y: 132px; width: 72px; label: "1 hour"; selected: root.duration-minutes == 60; active: root.can-edit && !root.test-mode; accent: root.accent; clicked => { root.select-duration(60); } }
@@ -67,7 +69,7 @@ export component FreePeriodPage inherits Rectangle {
                 label: root.active ? "Free period is locked" : root.used ? "Allowance used today" : root.has-booking ? "Reschedule free period" : "Schedule free period";
                 primary: true; active: root.can-edit && !root.test-mode; accent: root.accent;
                 clicked => {
-                    root.change-start-time(start_time_input.text);
+                    root.change-start-time(start_time_input.time, root.start-period);
                     root.save-free-period();
                 }
             }

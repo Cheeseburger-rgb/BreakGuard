@@ -118,9 +118,9 @@ impl DailyFreePeriod {
         let record = self.record.as_ref()?;
         let end = end_datetime(record)?;
         if end.date_naive() != NaiveDate::parse_from_str(&record.date, "%Y-%m-%d").ok()? {
-            Some(format!("00:00 (+1 day)"))
+            Some("12:00 AM (+1 day)".to_string())
         } else {
-            Some(end.format("%H:%M").to_string())
+            Some(end.format("%-I:%M %p").to_string())
         }
     }
 

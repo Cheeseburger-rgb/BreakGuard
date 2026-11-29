@@ -1,12 +1,14 @@
-import { ChoiceChip, ModeCard, ActionButton, RoundedEdit } from "../components.slint";
+import { ChoiceChip, ModeCard, ActionButton, TimeField } from "../components.slint";
 
 export component SchedulePage inherits Rectangle {
     in property <int> interval-minutes: 25;
     in property <int> break-minutes: 5;
     in property <int> warning-minutes: 1;
     in property <string> mode: "always";
-    in property <string> start-time: "08:00";
-    in property <string> end-time: "22:00";
+    in property <string> start-time: "8:00";
+    in property <string> start-period: "AM";
+    in property <string> end-time: "10:00";
+    in property <string> end-period: "PM";
     in property <bool> manual-session-active: false;
     in property <bool> pending: false;
     in property <bool> test-mode: false;
@@ -15,8 +17,8 @@ export component SchedulePage inherits Rectangle {
     callback select-break-length(int);
     callback select-warning-minutes(int);
     callback select-mode(string);
-    callback change-start-time(string);
-    callback change-end-time(string);
+    callback change-start-time(string, string);
+    callback change-end-time(string, string);
     callback start-session();
     callback stop-session();
 
@@ -66,10 +68,10 @@ export component SchedulePage inherits Rectangle {
     if root.mode == "scheduled": Rectangle { x: 0px; y: 548px; width: parent.width; height: 91px; border-radius: 24px; background: #171F1A; border-width: 1px; border-color: #2B3730;
         Text { x: 16px; y: 12px; text: "ACTIVE HOURS"; color: #A5B1A8; font-size: 11px; font-weight: 700; }
         Text { x: 16px; y: 45px; text: "From"; color: #98A69D; font-size: 12px; }
-        RoundedEdit { x: 58px; y: 36px; width: 110px; height: 38px; accent: root.accent; text: root.start-time; enabled: !root.test-mode; accepted(value) => { root.change-start-time(value); } }
-        Text { x: 190px; y: 45px; text: "Until"; color: #98A69D; font-size: 12px; }
-        RoundedEdit { x: 240px; y: 36px; width: 110px; height: 38px; accent: root.accent; text: root.end-time; enabled: !root.test-mode; accepted(value) => { root.change-end-time(value); } }
-        Text { x: 376px; y: 44px; text: "24-hour time (for example, 08:00 to 22:00)."; color: #77857B; font-size: 11px; }
+        TimeField { x: 58px; y: 36px; width: 196px; height: 38px; accent: root.accent; time: root.start-time; period: root.start-period; enabled: !root.test-mode; committed(value, period) => { root.change-start-time(value, period); } }
+        Text { x: 280px; y: 45px; text: "Until"; color: #98A69D; font-size: 12px; }
+        TimeField { x: 330px; y: 36px; width: 196px; height: 38px; accent: root.accent; time: root.end-time; period: root.end-period; enabled: !root.test-mode; committed(value, period) => { root.change-end-time(value, period); } }
+        Text { x: 556px; y: 44px; text: "Type a time like 8:30, then choose AM or PM."; color: #77857B; font-size: 11px; }
     }
     if root.mode == "manual": ActionButton { x: 0px; y: 552px; width: 200px; active: !root.test-mode; label: root.manual-session-active ? "End manual session" : "Start manual session"; primary: !root.manual-session-active; accent: root.accent; clicked => { if (root.manual-session-active) { root.stop-session(); } else { root.start-session(); } } }
 

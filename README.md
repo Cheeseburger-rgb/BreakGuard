@@ -57,7 +57,7 @@ cargo run -- --test-warning
 
 ## Daily Free Period
 
-Open **Settings → Daily Free Time**. Choose a future start time (24-hour `HH:MM`) and one of these durations: 60, 75, 90, 105 or 120 minutes.
+Open **Settings → Daily Free Time**. Choose a future start time (type it, then pick AM or PM) and one of these durations: 60, 75, 90, 105 or 120 minutes.
 
 You can move the start time or change the duration any number of times before the period begins. Once it starts, the end time is fixed and the controls are disabled. After it ends—or if the whole booking is missed while the app is closed—the daily allowance remains used until local midnight.
 

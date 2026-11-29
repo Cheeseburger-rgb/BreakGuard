@@ -34,8 +34,10 @@ export component MainWindow inherits Window {
     in-out property <int> active-interval-minutes: 25;
     in-out property <int> active-break-minutes: 5;
     in-out property <string> enforcement-mode: "always";
-    in-out property <string> start-time: "08:00";
-    in-out property <string> end-time: "22:00";
+    in-out property <string> start-time: "8:00";
+    in-out property <string> start-period: "AM";
+    in-out property <string> end-time: "10:00";
+    in-out property <string> end-period: "PM";
     in-out property <bool> manual-session-active: false;
     in-out property <bool> config-pending: false;
     in-out property <string> focus-today: "0m";
@@ -44,7 +46,8 @@ export component MainWindow inherits Window {
     in-out property <color> accent-color: #78E77E;
     in-out property <bool> quiet-mode: false;
     in-out property <bool> test-mode: false;
-    in-out property <string> free-period-start-time: "19:00";
+    in-out property <string> free-period-start-time: "7:00";
+    in-out property <string> free-period-start-period: "PM";
     in-out property <int> free-period-duration: 60;
     in-out property <string> free-period-status: "Available today";
     in-out property <string> free-period-detail: "Schedule one uninterrupted free period today.";
@@ -62,13 +65,13 @@ export component MainWindow inherits Window {
     callback select-break-length(int);
     callback select-warning-minutes(int);
     callback select-mode(string);
-    callback change-start-time(string);
-    callback change-end-time(string);
+    callback change-start-time(string, string);
+    callback change-end-time(string, string);
     callback start-session();
     callback stop-session();
     callback select-accent(string);
     callback toggle-quiet();
-    callback change-free-period-start-time(string);
+    callback change-free-period-start-time(string, string);
     callback select-free-period-duration(int);
     callback save-free-period();
 
@@ -123,15 +126,15 @@ export component MainWindow inherits Window {
             if root.current-page == "settings" && root.settings-section == "schedule": SchedulePage {
                 x: 30px; y: 111px; width: parent.width - 60px; height: 680px;
                 interval-minutes: root.interval-minutes; break-minutes: root.break-minutes; warning-minutes: root.warning-minutes;
-                mode: root.enforcement-mode; start-time: root.start-time; end-time: root.end-time;
+                mode: root.enforcement-mode; start-time: root.start-time; start-period: root.start-period; end-time: root.end-time; end-period: root.end-period;
                 manual-session-active: root.manual-session-active; pending: root.config-pending;
                 test-mode: root.test-mode; accent: root.accent-color;
                 select-interval(value) => { root.select-interval(value); }
                 select-break-length(value) => { root.select-break-length(value); }
                 select-warning-minutes(value) => { root.select-warning-minutes(value); }
                 select-mode(value) => { root.select-mode(value); }
-                change-start-time(value) => { root.change-start-time(value); }
-                change-end-time(value) => { root.change-end-time(value); }
+                change-start-time(value, period) => { root.change-start-time(value, period); }
+                change-end-time(value, period) => { root.change-end-time(value, period); }
                 start-session => { root.start-session(); }
                 stop-session => { root.stop-session(); }
             }
@@ -151,6 +154,7 @@ export component MainWindow inherits Window {
             if root.current-page == "settings" && root.settings-section == "free-time": FreePeriodPage {
                 x: 30px; y: 111px; width: parent.width - 60px; height: 680px;
                 start-time: root.free-period-start-time;
+                start-period: root.free-period-start-period;
                 duration-minutes: root.free-period-duration;
                 status-label: root.free-period-status;
                 status-detail: root.free-period-detail;
@@ -162,7 +166,7 @@ export component MainWindow inherits Window {
                 used: root.free-period-used;
                 test-mode: root.test-mode;
                 accent: root.accent-color;
-                change-start-time(value) => { root.change-free-period-start-time(value); }
+                change-start-time(value, period) => { root.change-free-period-start-time(value, period); }
                 select-duration(value) => { root.select-free-period-duration(value); }
                 save-free-period => { root.save-free-period(); }
             }

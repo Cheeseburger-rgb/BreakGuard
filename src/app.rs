@@ -17,6 +17,7 @@ struct Controller {
     notice: String,
     free_period_notice: String,
     free_period_start_time: String,
+    free_period_start_period: String,
     free_period_duration: i32,
     free_period_draft_date: String,
     test_mode: bool,
@@ -31,11 +32,13 @@ impl Controller {
             .or_else(|| DailyFreePeriod::suggested_start_minute(Local::now()))
             .unwrap_or(18 * 60);
         let duration = scheduler.free_period_duration_minutes().unwrap_or(60) as i32;
+        let (start_text, start_period) = clock_parts(start_minute);
         Self {
             scheduler,
             notice: String::new(),
             free_period_notice: String::new(),
-            free_period_start_time: format_clock(start_minute),
+            free_period_start_time: start_text,
+            free_period_start_period: start_period.to_string(),
             free_period_duration: duration,
             free_period_draft_date: today,
             test_mode,
@@ -55,8 +58,12 @@ impl Controller {
     // not on every one-second timer refresh (which could interrupt typing).
     fn sync_schedule_time_fields(&self, window: &MainWindow) {
         let selected = self.scheduler.selected_config();
-        window.set_start_time(format_clock(selected.start_minute).into());
-        window.set_end_time(format_clock(selected.end_minute).into());
+        let (start_text, start_period) = clock_parts(selected.start_minute);
+        let (end_text, end_period) = clock_parts(selected.end_minute);
+        window.set_start_time(start_text.into());
+        window.set_start_period(start_period.into());
+        window.set_end_time(end_text.into());
+        window.set_end_period(end_period.into());
     }
 
     fn sync_free_period_fields(&mut self, window: &MainWindow) {
@@ -66,10 +73,13 @@ impl Controller {
             let start = self.scheduler.free_period_start_minute()
                 .or_else(|| DailyFreePeriod::suggested_start_minute(Local::now()))
                 .unwrap_or(18 * 60);
-            self.free_period_start_time = format_clock(start);
+            let (start_text, start_period) = clock_parts(start);
+            self.free_period_start_time = start_text;
+            self.free_period_start_period = start_period.to_string();
             self.free_period_duration = self.scheduler.free_period_duration_minutes().unwrap_or(60) as i32;
         }
         window.set_free_period_start_time(self.free_period_start_time.clone().into());
+        window.set_free_period_start_period(self.free_period_start_period.clone().into());
         window.set_free_period_duration(self.free_period_duration);
     }
 
@@ -80,9 +90,14 @@ impl Controller {
         }
     }
 
-    fn change_free_period_start_time(&mut self, value: &str) {
+    fn change_free_period_start_time(&mut self, value: &str, period: &str) {
         if self.test_mode || !self.scheduler.free_period_can_edit() { return; }
         self.free_period_start_time = value.to_string();
+        // Keep the AM/PM label in step with what was typed (e.g. "13:30" means PM).
+        self.free_period_start_period = match parse_time_of_day(value, period) {
+            Some(minutes) => clock_parts(minutes).1.to_string(),
+            None => normalize_period(period).to_string(),
+        };
         self.free_period_notice.clear();
     }
 
@@ -95,8 +110,8 @@ impl Controller {
 
     fn save_free_period(&mut self) {
         if self.test_mode { return; }
-        let Some(start_minute) = parse_clock(&self.free_period_start_time) else {
-            self.free_period_notice = "Enter a start time in 24-hour HH:MM format.".into();
+        let Some(start_minute) = parse_time_of_day(&self.free_period_start_time, &self.free_period_start_period) else {
+            self.free_period_notice = "Enter a start time like 7:30 and choose AM or PM.".into();
             return;
         };
         match self.scheduler.schedule_or_reschedule_free_period(start_minute, self.free_period_duration as u32) {
@@ -133,17 +148,17 @@ impl Controller {
         self.mutate_config(|cfg| cfg.mode = EnforcementMode::from_str(mode));
     }
 
-    fn set_start_time(&mut self, value: &str) {
-        let Some(minutes) = parse_clock(value) else {
-            self.notice = "Enter a time in 24-hour HH:MM format.".into();
+    fn set_start_time(&mut self, value: &str, period: &str) {
+        let Some(minutes) = parse_time_of_day(value, period) else {
+            self.notice = "Enter a time like 8:30 and choose AM or PM.".into();
             return;
         };
         self.mutate_config(|cfg| cfg.start_minute = minutes);
     }
 
-    fn set_end_time(&mut self, value: &str) {
-        let Some(minutes) = parse_clock(value) else {
-            self.notice = "Enter a time in 24-hour HH:MM format.".into();
+    fn set_end_time(&mut self, value: &str, period: &str) {
+        let Some(minutes) = parse_time_of_day(value, period) else {
+            self.notice = "Enter a time like 8:30 and choose AM or PM.".into();
             return;
         };
         self.mutate_config(|cfg| cfg.end_minute = minutes);
@@ -220,7 +235,7 @@ impl Controller {
         let status_detail = if free_period_active {
             format!("No scheduled blockages during your free period. Normal reminders resume at {}.", scheduler.free_period_end_time_label().unwrap_or_else(|| "the scheduled end time".into()))
         } else if scheduler.free_period_status() == FreePeriodStatus::Scheduled {
-            let start = scheduler.free_period_start_minute().map(format_clock).unwrap_or_else(|| "later today".into());
+            let start = scheduler.free_period_start_minute().map(format_clock_label).unwrap_or_else(|| "later today".into());
             format!("Daily free time is scheduled for {start}. Your current break countdown will pause while it is active and resume afterward.")
         } else if self.test_mode {
             "Test mode: a warning appears 5 seconds before a 20-second demo break.".to_string()
@@ -271,7 +286,7 @@ impl Controller {
         window.set_test_mode(self.test_mode);
 
         let free_status = scheduler.free_period_status();
-        let free_start = scheduler.free_period_start_minute().map(format_clock);
+        let free_start = scheduler.free_period_start_minute().map(format_clock_label);
         let free_end = scheduler.free_period_end_time_label().unwrap_or_default();
         let (free_status_label, free_detail) = match free_status {
             FreePeriodStatus::Available if self.test_mode || !scheduler.free_period_can_edit() => (
@@ -307,7 +322,9 @@ impl Controller {
         // values rather than any unsaved draft that may have been in the form.
         if matches!(free_status, FreePeriodStatus::Active | FreePeriodStatus::Used) {
             if let Some(start) = scheduler.free_period_start_minute() {
-                window.set_free_period_start_time(format_clock(start).into());
+                let (start_text, start_period) = clock_parts(start);
+                window.set_free_period_start_time(start_text.into());
+                window.set_free_period_start_period(start_period.into());
             }
             window.set_free_period_duration(scheduler.free_period_duration_minutes().unwrap_or(60) as i32);
         } else {
@@ -331,7 +348,40 @@ fn parse_clock(value: &str) -> Option<u32> {
     Some(hours * 60 + minutes)
 }
 
+#[cfg_attr(not(test), allow(dead_code))]
 fn format_clock(minutes: u32) -> String { format!("{:02}:{:02}", minutes / 60, minutes % 60) }
+
+/// Splits minutes-after-midnight into a 12-hour clock text ("8:05") and "AM"/"PM".
+fn clock_parts(minutes: u32) -> (String, &'static str) {
+    let hours = (minutes / 60) % 24;
+    let period = if hours >= 12 { "PM" } else { "AM" };
+    let hour12 = match hours % 12 { 0 => 12, h => h };
+    (format!("{}:{:02}", hour12, minutes % 60), period)
+}
+
+/// A full 12-hour label such as "8:05 AM", used in status text.
+fn format_clock_label(minutes: u32) -> String {
+    let (text, period) = clock_parts(minutes);
+    format!("{text} {period}")
+}
+
+fn normalize_period(period: &str) -> &'static str {
+    if period.trim().eq_ignore_ascii_case("pm") { "PM" } else { "AM" }
+}
+
+/// Reads a time typed as "h:mm" together with an AM/PM choice. An hour of 13-23
+/// (or 0) is taken as 24-hour time, so older habits such as "18:30" still work.
+fn parse_time_of_day(text: &str, period: &str) -> Option<u32> {
+    let minutes = parse_clock(text)?;
+    let (hours, mins) = (minutes / 60, minutes % 60);
+    let pm = normalize_period(period) == "PM";
+    let hours = match hours {
+        0 | 13..=23 => hours,
+        12 => if pm { 12 } else { 0 },
+        _ => if pm { hours + 12 } else { hours },
+    };
+    Some(hours * 60 + mins)
+}
 
 fn format_duration(seconds: u64) -> String {
     let seconds = seconds.min(99 * 60 * 60 + 59 * 60 + 59);
@@ -452,9 +502,9 @@ pub fn run(test_mode: bool) -> Result<(), String> {
     }
     {
         let weak = window.as_weak(); let state = controller.clone();
-        window.on_change_start_time(move |v| {
+        window.on_change_start_time(move |v, p| {
             let mut state = state.borrow_mut();
-            state.set_start_time(v.as_str());
+            state.set_start_time(v.as_str(), p.as_str());
             if let Some(w) = weak.upgrade() {
                 state.sync_schedule_time_fields(&w);
                 state.sync(&w);
@@ -463,9 +513,9 @@ pub fn run(test_mode: bool) -> Result<(), String> {
     }
     {
         let weak = window.as_weak(); let state = controller.clone();
-        window.on_change_end_time(move |v| {
+        window.on_change_end_time(move |v, p| {
             let mut state = state.borrow_mut();
-            state.set_end_time(v.as_str());
+            state.set_end_time(v.as_str(), p.as_str());
             if let Some(w) = weak.upgrade() {
                 state.sync_schedule_time_fields(&w);
                 state.sync(&w);
@@ -489,9 +539,13 @@ pub fn run(test_mode: bool) -> Result<(), String> {
         window.on_toggle_quiet(move || { state.borrow_mut().update_quiet_mode(); if let Some(w) = weak.upgrade() { state.borrow().sync(&w); } });
     }
     {
-        let state = controller.clone();
-        window.on_change_free_period_start_time(move |value| {
-            state.borrow_mut().change_free_period_start_time(value.as_str());
+        let weak = window.as_weak(); let state = controller.clone();
+        window.on_change_free_period_start_time(move |value, period| {
+            let mut state = state.borrow_mut();
+            state.change_free_period_start_time(value.as_str(), period.as_str());
+            if let Some(w) = weak.upgrade() {
+                w.set_free_period_start_period(state.free_period_start_period.clone().into());
+            }
         });
     }
     {
@@ -710,6 +764,34 @@ mod tests {
         assert_eq!(format_clock(0), "00:00");
         assert_eq!(format_clock(485), "08:05");
         assert_eq!(format_clock(1439), "23:59");
+    }
+
+    #[test]
+    fn twelve_hour_parts_cover_midnight_noon_and_evening() {
+        assert_eq!(clock_parts(0), ("12:00".to_string(), "AM"));
+        assert_eq!(clock_parts(485), ("8:05".to_string(), "AM"));
+        assert_eq!(clock_parts(720), ("12:00".to_string(), "PM"));
+        assert_eq!(clock_parts(13 * 60 + 30), ("1:30".to_string(), "PM"));
+        assert_eq!(clock_parts(1439), ("11:59".to_string(), "PM"));
+        assert_eq!(format_clock_label(1320), "10:00 PM");
+    }
+
+    #[test]
+    fn twelve_hour_parser_applies_am_pm() {
+        assert_eq!(parse_time_of_day("8:00", "AM"), Some(480));
+        assert_eq!(parse_time_of_day("8:00", "pm"), Some(20 * 60));
+        assert_eq!(parse_time_of_day("12:15", "AM"), Some(15));
+        assert_eq!(parse_time_of_day("12:15", "PM"), Some(12 * 60 + 15));
+        assert_eq!(parse_time_of_day("11:59", "PM"), Some(23 * 60 + 59));
+    }
+
+    #[test]
+    fn twelve_hour_parser_still_accepts_24_hour_input_and_rejects_junk() {
+        assert_eq!(parse_time_of_day("18:30", "AM"), Some(18 * 60 + 30));
+        assert_eq!(parse_time_of_day("00:45", "PM"), Some(45));
+        assert_eq!(parse_time_of_day("24:00", "AM"), None);
+        assert_eq!(parse_time_of_day("8:75", "AM"), None);
+        assert_eq!(parse_time_of_day("abc", "AM"), None);
     }
 
     #[test]
